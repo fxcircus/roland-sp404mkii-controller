@@ -1198,7 +1198,7 @@ function paintHill(bus){
   u.path.setAttribute('d', horizonPath(h.y));
   if(s.kind === 'flat' || !bus.efx || bus.ch !== openCh) return;
   u.dot.style.left = h.px*100+'%'; u.dot.style.bottom = h.py*100+'%';
-  u.dot.classList.toggle('flip', h.px > .6);
+  u.dot.classList.toggle('flip', h.px > (narrowMQ.matches ? .5 : .6));
   const line = i => { const p = bus.param(i); return bus.nameOf(i) + '  ' + bus.showKnob(i); };
   const eq = s.kind === 'eq', i = eq ? s.bands[bus.band||0] : s.x;
   u.tag1.textContent = line(i); u.tag2.textContent = eq ? '' : line(s.y);
