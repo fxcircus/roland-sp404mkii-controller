@@ -23,7 +23,7 @@
      interrupt someone mid-take.
    ========================================================================== */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'sp404mk2-' + VERSION;
 
 /* Enough to boot offline. The two JSONs are not optional — index.html renders
@@ -34,11 +34,10 @@ const PRECACHE = [
   './sp404mk2-midi-map.json',
   './sp404mk2-shortcuts.json',
   './sp404mk2-modulation.json',
+  './sp404mk2-horizon.json',
   './manifest.webmanifest',
-  './icon-hardware.svg',
-  './icon-hardware-16.svg',
-  './icon-zine.svg',
-  './icon-zine-16.svg',
+  './icon.svg',
+  './icon-16.svg',
   './apple-touch-icon.png',
 ];
 
@@ -126,6 +125,6 @@ async function staleWhileRevalidate(req) {
   if (hit) return hit;
   const res = await net;
   /* Failing here is harmless — the stylesheet declares local fallbacks, so the
-     app loses the hand-drawn lettering and nothing else. */
+     app loses its display face and nothing else. */
   return res || Response.error();
 }

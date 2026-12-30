@@ -1,0 +1,301 @@
+{
+"meta": {
+ "name": "SP-404MK2 Horizon data",
+ "note": "How the UI groups, draws and labels things. Opinions, not MIDI facts: the map JSON stays the source of truth for effect names, CCs and ranges, and every effect and parameter name here must exist there. An effect missing from this file still works; it lands in an Other group with a generic shape.",
+ "shape": "Which silhouette the effect is drawn as. x and y are the two parameters the handle drags; bands lists the parameters an eq shape raises instead.",
+ "starters": "Example scenes seeded once, on a machine that has never saved a snapshot. Values are percent of the CC range."
+},
+"groups": [
+ {
+  "id": "filter",
+  "name": "Filter"
+ },
+ {
+  "id": "dirt",
+  "name": "Dirt"
+ },
+ {
+  "id": "tape",
+  "name": "Tape and vinyl"
+ },
+ {
+  "id": "space",
+  "name": "Space"
+ },
+ {
+  "id": "echo",
+  "name": "Echo"
+ },
+ {
+  "id": "wobble",
+  "name": "Wobble"
+ },
+ {
+  "id": "pitch",
+  "name": "Pitch and voice"
+ },
+ {
+  "id": "chop",
+  "name": "Chop and spin"
+ },
+ {
+  "id": "direct",
+  "name": "Your buttons"
+ }
+],
+"columns": [
+ [
+  "filter"
+ ],
+ [
+  "dirt"
+ ],
+ [
+  "tape",
+  "space"
+ ],
+ [
+  "echo"
+ ],
+ [
+  "wobble"
+ ],
+ [
+  "pitch"
+ ],
+ [
+  "chop"
+ ],
+ [
+  "direct"
+ ]
+],
+"effects": {
+  "Super Filter": {"group": "filter", "shape": "filter", "x": "CUTOFF", "y": "RESONANCE"},
+  "Filter+Drive": {"group": "filter", "shape": "filter", "x": "CUTOFF", "y": "RESONANCE"},
+  "Isolator": {"group": "filter", "shape": "eq", "bands": ["LOW", "MID", "HIGH"]},
+  "Equalizer": {"group": "filter", "shape": "eq", "bands": ["LOW GAIN", "MID GAIN", "HIGH GAIN"]},
+  "Wah": {"group": "filter", "shape": "filter", "x": "MANUAL", "y": "PEAK"},
+  "SBF": {"group": "filter", "shape": "bands", "x": "INTERVAL", "y": "WIDTH"},
+  "WrmSaturator": {"group": "dirt", "shape": "clip", "x": "DRIVE", "y": "LEVEL"},
+  "Overdrive": {"group": "dirt", "shape": "clip", "x": "DRIVE", "y": "LEVEL"},
+  "Distortion": {"group": "dirt", "shape": "clip", "x": "DRIVE", "y": "LEVEL"},
+  "Crusher": {"group": "dirt", "shape": "crush", "x": "FILTER", "y": "RATE"},
+  "Ring Mod": {"group": "dirt", "shape": "ring", "x": "FREQUENCY", "y": "SENS"},
+  "Compressor": {"group": "dirt", "shape": "clip", "x": "SUSTAIN", "y": "LEVEL"},
+  "Gt Amp Sim": {"group": "dirt", "shape": "clip", "x": "DRIVE", "y": "LEVEL"},
+  "303 VinylSim": {"group": "tape", "shape": "tape", "x": "NOISE", "y": "WOW FLUT"},
+  "404 VinylSim": {"group": "tape", "shape": "tape", "x": "NOISE", "y": "WOW FLUT"},
+  "Cassette Sim": {"group": "tape", "shape": "tape", "x": "AGE", "y": "WOW FLUT"},
+  "Lo-fi": {"group": "tape", "shape": "crush", "x": "CUTOFF", "y": "TONE"},
+  "Reverb": {"group": "space", "shape": "space", "x": "TIME", "y": "LEVEL"},
+  "Ha-Dou": {"group": "space", "shape": "space", "x": "TIME", "y": "MOD DEPTH"},
+  "SX Reverb": {"group": "space", "shape": "space", "x": "TIME", "y": "BALANCE"},
+  "Tape Echo": {"group": "echo", "shape": "echo", "x": "TIME", "y": "FEEDBACK"},
+  "Ko-Da-Ma": {"group": "echo", "shape": "echo", "x": "TIME", "y": "FEEDBACK"},
+  "Zan-Zou": {"group": "echo", "shape": "echo", "x": "TIME", "y": "FEEDBACK"},
+  "TimeCtrlDly": {"group": "echo", "shape": "echo", "x": "TIME", "y": "FEEDBACK"},
+  "Sync Delay": {"group": "echo", "shape": "echo", "x": "TIME", "y": "FEEDBACK"},
+  "SX Delay": {"group": "echo", "shape": "echo", "x": "TIME", "y": "FEEDBACK"},
+  "Cloud Delay": {"group": "echo", "shape": "cloud", "x": "WINDOW", "y": "FEEDBACK"},
+  "DJFX Delay": {"group": "echo", "shape": "echo", "x": "TIME", "y": "FEEDBACK"},
+  "Chorus": {"group": "wobble", "shape": "wave", "x": "RATE", "y": "DEPTH"},
+  "JUNO Chorus": {"group": "wobble", "shape": "wave", "x": "NOISE", "y": "BALANCE"},
+  "Flanger": {"group": "wobble", "shape": "comb", "x": "RATE", "y": "DEPTH"},
+  "Phaser": {"group": "wobble", "shape": "wave", "x": "RATE", "y": "DEPTH"},
+  "Tremolo/Pan": {"group": "wobble", "shape": "wave", "x": "RATE", "y": "DEPTH"},
+  "Auto Pitch": {"group": "pitch", "shape": "steps", "x": "PITCH", "y": "AT PITCH"},
+  "Vocoder": {"group": "pitch", "shape": "bands", "x": "FORMANT", "y": "TONE"},
+  "Harmony": {"group": "pitch", "shape": "steps", "x": "PITCH", "y": "AT PITCH"},
+  "Chromatic PS": {"group": "pitch", "shape": "steps", "x": "PITCH1", "y": "PITCH2"},
+  "Hyper-Reso": {"group": "pitch", "shape": "spikes", "x": "NOTE", "y": "CHARACTER"},
+  "Resonator": {"group": "pitch", "shape": "spikes", "x": "ROOT", "y": "BRIGHT"},
+  "Scatter": {"group": "chop", "shape": "chop", "x": "TYPE", "y": "DEPTH"},
+  "Slicer": {"group": "chop", "shape": "chop", "x": "PATTERN", "y": "DEPTH"},
+  "DJFX Looper": {"group": "chop", "shape": "saw", "x": "LENGTH", "y": "SPEED"},
+  "Stopper": {"group": "chop", "shape": "slow", "x": "RATE", "y": "DEPTH"},
+  "Downer": {"group": "chop", "shape": "slow", "x": "RATE", "y": "DEPTH"},
+  "To-Gu-Ro": {"group": "chop", "shape": "slow", "x": "RATE", "y": "DEPTH"},
+  "Back Spin": {"group": "chop", "shape": "saw", "x": "LENGTH", "y": "SPEED"},
+  "Direct FX1": {"group": "direct"},
+  "Direct FX2": {"group": "direct"},
+  "Direct FX3": {"group": "direct"},
+  "Direct FX4": {"group": "direct"},
+  "Direct FX5": {"group": "direct"}
+},
+"labels": {
+ "WOW FLUT": "Wow flutter",
+ "FLT TYPE": "Filter type",
+ "L DAMP F": "Low damp",
+ "H DAMP F": "High damp",
+ "HF DAMP": "High damp",
+ "W/F RATE": "Flutter rate",
+ "W/F DEPTH": "Flutter depth",
+ "PRE FILT": "Pre filter",
+ "LOFI TYPE": "Lo-fi type",
+ "FLT MOD": "Filter mod",
+ "AMP MOD": "Amp mod",
+ "LOOP SW": "Loop",
+ "BACK SW": "Spin",
+ "AT PITCH": "Auto pitch",
+ "ENV MOD": "Env mod",
+ "EQ LOW": "EQ low",
+ "EQ HIGH": "EQ high",
+ "Eq LOW": "EQ low",
+ "Eq HIGH": "EQ high",
+ "PITCH1": "Pitch 1",
+ "PITCH2": "Pitch 2",
+ "PAN1": "Pan 1",
+ "PAN2": "Pan 2",
+ "AMP TYPE": "Amp"
+},
+"starters": [
+ {
+  "name": "Dusty intro",
+  "fx": [
+   {
+    "bus": 1,
+    "effect": "Super Filter",
+    "on": true,
+    "set": {
+     "CUTOFF": 55,
+     "RESONANCE": 78,
+     "FLT TYPE": 0,
+     "DEPTH": 0
+    }
+   },
+   {
+    "bus": 2,
+    "effect": "303 VinylSim",
+    "on": true,
+    "set": {
+     "COMP": 50,
+     "NOISE": 42,
+     "WOW FLUT": 60,
+     "LEVEL": 80
+    }
+   },
+   {
+    "bus": 3,
+    "effect": "Tape Echo",
+    "on": true,
+    "set": {
+     "TIME": 42,
+     "FEEDBACK": 55,
+     "LEVEL": 45
+    }
+   },
+   {
+    "bus": 4,
+    "effect": "WrmSaturator",
+    "on": true,
+    "set": {
+     "DRIVE": 40,
+     "LEVEL": 75
+    }
+   }
+  ],
+  "mod": [
+   {
+    "bus": 1,
+    "param": "CUTOFF",
+    "shape": "sine",
+    "mode": "sync",
+    "div": "2bar",
+    "depth": 34
+   }
+  ]
+ },
+ {
+  "name": "Drop",
+  "fx": [
+   {
+    "bus": 1,
+    "effect": "Slicer",
+    "on": true,
+    "set": {
+     "PATTERN": 30,
+     "SPEED": 50,
+     "DEPTH": 80,
+     "SYNC": 100
+    }
+   },
+   {
+    "bus": 2,
+    "effect": "Crusher",
+    "on": true,
+    "set": {
+     "FILTER": 60,
+     "RATE": 60,
+     "BALANCE": 45
+    }
+   },
+   {
+    "bus": 3,
+    "effect": "Isolator",
+    "on": true,
+    "set": {
+     "LOW": 88,
+     "MID": 60,
+     "HIGH": 80
+    }
+   },
+   {
+    "bus": 4,
+    "effect": "Ha-Dou",
+    "on": false,
+    "set": {
+     "MOD DEPTH": 60,
+     "TIME": 70,
+     "LEVEL": 50
+    }
+   }
+  ],
+  "mod": []
+ },
+ {
+  "name": "Tape outro",
+  "fx": [
+   {
+    "bus": 1,
+    "effect": "Ko-Da-Ma",
+    "on": true,
+    "set": {
+     "TIME": 55,
+     "FEEDBACK": 62,
+     "SEND": 60
+    }
+   },
+   {
+    "bus": 2,
+    "effect": "Cassette Sim",
+    "on": true,
+    "set": {
+     "HISS": 35,
+     "AGE": 55,
+     "WOW FLUT": 66
+    }
+   },
+   {
+    "bus": 4,
+    "effect": "SX Reverb",
+    "on": true,
+    "set": {
+     "TIME": 80,
+     "BALANCE": 45
+    }
+   }
+  ],
+  "mod": [
+   {
+    "bus": 2,
+    "param": "WOW FLUT",
+    "shape": "tri",
+    "mode": "sync",
+    "div": "4bar",
+    "depth": 30
+   }
+  ]
+ }
+]
+}

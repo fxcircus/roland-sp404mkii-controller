@@ -1,6 +1,6 @@
-# SP-404 MKII · Browser MIDI Sketchpad
+# SP-404MKII Controller
 
-A single-file Web MIDI controller for the Roland SP-404MK2 with a hand-drawn "record sleeve" look. No build step, no dependencies. Everything (effect tables, parameter names, CC numbers, note ranges, button-combo reference) is loaded at runtime from `sp404mk2-midi-map.json` and `sp404mk2-shortcuts.json` — those JSON files are the single source of truth.
+A single-file Web MIDI controller for the Roland SP-404MK2. It puts the things that need menu diving on the hardware one click away in the browser: every effect is visible at once, and each one is drawn as a shape you can grab. No build step, no dependencies. Effect tables, parameter names, CC numbers, note ranges and the button-combo reference are loaded at runtime from JSON files next to the page.
 
 **Live:** https://fxcircus.github.io/roland-sp404mkii-controller/ (open in **Chrome or Edge** — Web MIDI required)
 
@@ -14,25 +14,31 @@ Then open http://localhost:8404/ in **Chrome or Edge** (`file://` won't work bec
 
 ## UI
 
-A sketch / record-sleeve style single page with a sticky jump-menu across the top. Tweakable parameters are **knobs** (drag vertically, scroll, or double-click to reset); actions are **buttons**. Sections:
+One screen. The left side is the sound, the right side is what you play.
 
-1. **Setup** — output/input port pickers, connection lamp, and a global **Panic** (all notes/sound off, all 16 channels). Port selection persists in localStorage.
-2. **Effects** — a "declare your routing" bar plus one strip per bus (BUS 1-4 = ch1-4, INPUT = ch5): EFX on/off (CC19), effect selector styled as an LCD (from the bus's CC83 table), and six Ctrl **knobs** (CC16/17/18/80/81/82) relabeled per effect with unused ones dimmed. Bypassed BUS 3/4 dim with an "inactive" badge based on your declared FAVORITE setting.
-3. **Pads** (MIDI Mode A) — bank A-J buttons (ch1-10), a **hardware-correct** 4×4 colour grid (pad 1 top-left … pad 16 bottom-right) each sending the right note per the manual's note map, a velocity knob, and an EXT SOURCE button (note 35) in toggle or gate mode.
-4. **Keys** — chromatic keyboard (ch16, notes 36-60) + All Sound Off, and the vocoder keyboard (ch11) with a pitch-bend knob that springs back to centre on release.
-5. **Patterns** — bank buttons plus 16 Program Change buttons (PC 0-15).
-6. **Looper** (ch1) — rec start/stop (CC88), overdub (CC89), delete (CC87), undo/redo (CC91), stop all (CC85), tempo reset (CC86), and a rate knob (CC90).
-7. **Transport** — Start (FA), Stop (FC), Continue (FB, untested), and a 24 ppqn F8 clock generator with a BPM knob.
-8. **DJ mode** — the recognized CCs only, as knobs: CC7 on ch1/2/3, CC8 on ch1.
-9. **Shortcut Finder** — searchable reference of the SP-404MK2's 70 hardware button combos (from `sp404mk2-shortcuts.json`), grouped by category, each showing whether the app can reproduce it over MIDI and a deep link to Roland's manual.
+**The five buses** run left to right the way the signal flows: Input, Bus 1, Bus 2, Bus 3, Bus 4. Each has its own colour, and the open one lends that colour to the rest of the page. Closed buses are spines you can click open or switch on and off.
 
-**Developer tools** (collapsed at the bottom, toggle open) — the diagnostic panels kept for later: **MIDI monitor** (timestamped IN/OUT log with hex + JSON-resolved decode, filter, clear), **Raw sender** (three hex byte fields), and the **Verification checklist** (the two manual-resolved hardware questions with scripted Test buttons). Every message still shows its hex in the monitor.
+- **The shape** is the effect: a slope for a filter, falling towers for an echo, a hillside for a reverb. Drag it to move its two main controls together. A bus that is off is flat.
+- **Faders** cover every CTRL parameter in real units where the manual pins the scale down. Short lists (LPF / BPF / HPF, OFF / ON) are switches. "SP's own" means the app has not set that control yet, so the unit is using its own value.
+- **Hold to punch in / Hold to cut** flips the effect only while held.
+- **Move** makes a fader move by itself, in time with the SP's clock or free, with a suggested movement for most parameters.
+- **The shelf** lists every effect the open bus can hold, grouped by what it does. One click selects it and switches it on.
+- **The routing sentence** ("Input goes into Bus 1...") is where you tell the app how the unit is set up. Click the underlined words. It is never sent.
+
+**The playing side** has six surfaces: Pads (banks A-J, velocity, pad names, external input), Keys (chromatic, CH16), Voice (vocoder keys and pitch bend, CH11), Patterns, Looper and DJ.
+
+**Along the top:** connection (ports, follow the SP, tempo, MIDI monitor), tempo (tap it, or let the SP's clock set it), scenes (save, load, share link, export, import), **Find anything** (press `/`; searches effects, actions and all 70 hardware button combos), **Dim** for dark rooms, and **Stop all**.
+
+Slider gestures: drag, Shift for fine, wheel to nudge, arrow keys when focused, double-click for the default.
 
 ## Repo layout
 
 Tracked (the app):
 - `index.html` — the whole app.
-- `sp404mk2-midi-map.json` — runtime MIDI map; single source of truth for the control panels.
-- `sp404mk2-shortcuts.json` — runtime data for the Shortcut Finder.
+- `sp404mk2-midi-map.json` — runtime MIDI map; single source of truth for effects, CCs, ranges and notes.
+- `sp404mk2-shortcuts.json` — the hardware button combos behind Find anything.
+- `sp404mk2-modulation.json` — suggested movements per effect.
+- `sp404mk2-horizon.json` — how the UI groups, draws and labels effects, plus the starter scenes.
+- `sw.js`, `manifest.webmanifest`, `icon*.svg`, `apple-touch-icon.png` — the installable, offline-capable part.
 
 Reference & planning material lives in a **local-only `plans/` folder** (git-ignored, never pushed): the extracted manual text + index, `MIDI-VERIFICATION.md` (cross-check of every map value against the official manual), `FUTURE-PLANS.md`, the design reference image, and the original Roland PDF. Keep adding anything you don't want uploaded there.

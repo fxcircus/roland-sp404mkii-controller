@@ -1,12 +1,10 @@
 # CLAUDE.md — roland-sp404mkii-controller
 
-Single-file Web MIDI diagnostic harness for the Roland SP-404MK2. No build step, Chrome/Edge only.
+Single-file Web MIDI controller for the Roland SP-404MK2. No build step, Chrome/Edge only.
 
-Installable as a PWA (`manifest.webmanifest` + `sw.js` + the `icon-*.svg` set), and it works offline once visited.
+Installable as a PWA (`manifest.webmanifest` + `sw.js` + `icon.svg` / `icon-16.svg`), and it works offline once visited. `icon-16.svg` is a simplified mark for the browser tab. `apple-touch-icon.png` is a 180×180 render of `icon.svg`, since iOS ignores SVG favicons.
 
-Favicons are **per theme**: `icon-hardware.svg` / `icon-zine.svg` plus a `-16` variant of each that drops the waveform and enlarges the wordmark, because the full mark mushes in a tab. `applyTheme()` swaps both by replacing the `<link>` elements — mutating `href` in place is not reliably re-read. `apple-touch-icon.png` is a 180×180 render of the hardware mark, since iOS ignores SVG favicons and cannot switch per theme anyway.
-
-Only external dependency: two Google Fonts (`Permanent Marker` for headings/buttons/labels, `Patrick Hand` for body/help text), loaded via `<link>` in `<head>`. Local fallbacks are declared, so the app still works offline — it just loses the hand-drawn lettering. Everything else is self-contained.
+Only external dependency: two Google Fonts (`Anybody` for display type, `Archivo` for everything else), loaded via `<link>` in `<head>`. Local fallbacks are declared, so the app still works offline before they are cached. `Anybody` is loaded for its **width axis**: `fitName()` stretches or squeezes each effect name to fill its band at one height. Everything else is self-contained.
 
 ## Run locally
 ```
@@ -15,13 +13,24 @@ python3 -m http.server 8404
 Open http://localhost:8404/ in Chrome or Edge (Web MIDI needs a Chromium browser; `file://` won't work because the app `fetch`es the JSON files).
 
 ## Architecture
-- `index.html` — the entire app. Panels 1-12 = MIDI test harness; panel 13 = Shortcut Finder.
+- `index.html` — the entire app. Effects side (`#fxPage`: five buses + shelf), playing side (`#playPage`: six surfaces), and three sheets (find, scenes, connection).
 - `sp404mk2-midi-map.json` — **single source of truth** for the MIDI panels. Every effect name, CC number, parameter, and note range is loaded from here at runtime. Do NOT hardcode effect names or CC values in the UI code — render from the JSON.
-- `sp404mk2-shortcuts.json` — data for the Shortcut Finder (panel 13), same runtime-render pattern.
-- Both JSONs were verified line-by-line against the official v5.50 manual — see `plans/MIDI-VERIFICATION.md`.
+- `sp404mk2-shortcuts.json` — the hardware button combos in Find anything, same runtime-render pattern.
+- `sp404mk2-modulation.json` — suggested movements per effect. Opinions, not MIDI facts.
+- `sp404mk2-horizon.json` — how the UI groups, draws and labels effects, plus the starter scenes. Also opinions: every effect and parameter name in it must exist in the MIDI map, and an effect missing from it still works (group "Other", generic shape).
+- The map and shortcuts JSONs were verified line-by-line against the official v5.50 manual — see `plans/MIDI-VERIFICATION.md`.
+
+## Design rules ("Horizon")
+There is one look, plus Dim (`data-dim` on `<html>`, key `sp404_dim`). Keep these or it stops being one design:
+- **Colour is the bus.** `--c1`..`--c5` belong to the buses and the open one is lent to the page as `--c`. Do not colour anything else; Stop all is the only exception.
+- **Every effect is a silhouette** drawn by `horizon()`. The handle must sit ON the line and follow the pointer, so a new shape needs its inverse in the bus's `drag()` if it does not use the default mapping. All shapes share one point count so they can morph.
+- **Flat.** No gradients as decoration, bevels, shadows or rounded corners.
+- **Never show a value we do not know.** `known()` on a parameter is false until it is set here or reported by the SP; the fader then reads "SP's own". Only resolve a range to real units in `parseRange()` when the map's text pins the scale down.
+- **No dropdowns for effects.** Everything a bus can hold stays visible and one click away.
+- Saved state is still format v1 (`collectState` / `applyState`). Scenes, share links and exports from before the redesign must keep loading.
 
 ## Local-only `plans/` folder (git-ignored — NEVER pushed)
-The entire `plans/` directory is in `.gitignore`. It holds reference/planning material we deliberately keep out of the public repo: `plans/manual-v550-text.txt` + `plans/manual-index.md` (grep the .txt), `plans/MIDI-VERIFICATION.md`, `plans/FUTURE-PLANS.md`, `plans/reference_ui.jpg` (the target design), and `plans/SP-404mk2_v550_reference_eng04_W.pdf` (the 26 MB Roland manual — heavy + copyrighted, never commit it). Keep adding anything that shouldn't be uploaded to `plans/`. The two runtime JSONs (`sp404mk2-midi-map.json`, `sp404mk2-shortcuts.json`) must stay in the **repo root** — the app fetches them relative to `index.html`, so moving them into `plans/` breaks the app.
+The entire `plans/` directory is in `.gitignore`. It holds reference/planning material we deliberately keep out of the public repo: `plans/manual-v550-text.txt` + `plans/manual-index.md` (grep the .txt), `plans/MIDI-VERIFICATION.md`, `plans/FUTURE-PLANS.md`, `plans/reference_ui.jpg` (the target design), and `plans/SP-404mk2_v550_reference_eng04_W.pdf` (the 26 MB Roland manual — heavy + copyrighted, never commit it). Keep adding anything that shouldn't be uploaded to `plans/`. The runtime JSONs (`sp404mk2-*.json`) must stay in the **repo root** — the app fetches them relative to `index.html`, so moving them into `plans/` breaks the app.
 
 ## GitHub / deploy workflow — push after EVERY finished change
 Don't wait to be told "push". As soon as a change is complete, do this without asking:
