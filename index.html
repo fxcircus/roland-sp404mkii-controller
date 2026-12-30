@@ -142,8 +142,8 @@ html[data-dark] .sp-name span{opacity:.68}
 .face{position:absolute;inset:0 auto 0 0;width:var(--openw,100%);visibility:hidden;opacity:0}
 .bus.open .face{visibility:visible;opacity:1;transition:opacity .2s .12s}
 .f-top{position:absolute;left:0;right:0;top:0;padding:12px var(--gut) 0;pointer-events:none;z-index:2}
-.f-row{display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px}
-.f-lab{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.f-row{display:flex;align-items:center;justify-content:space-between;gap:18px;height:44px}
+.f-lab{flex:none;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .f-lab span{font-weight:400;padding-left:10px}
 .f-btns{display:flex;gap:4px;pointer-events:auto;flex:none}
 .f-hold{height:44px;padding:0 14px;font-weight:600;white-space:nowrap;box-shadow:inset 0 0 0 3px var(--onsky);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -160,8 +160,14 @@ html[data-dark] .sp-name span{opacity:.68}
 .dot{position:absolute;width:0;height:0;pointer-events:none}
 .dot::before{content:'';position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:#fff;border:7px solid var(--ink)}
 .bus:not(.efx) .dot,.bus.empty .dot{display:none}
-.tag{position:absolute;left:24px;bottom:-21px;padding:4px 9px;background:#fff;color:var(--ink);font-weight:600;font-size:14px;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
-.dot.flip .tag{left:auto;right:24px;text-align:right}
+/* shapes made of steps move the handle in hops; let it slide between them */
+.bus.stepped:not(.held) .dot{transition:left .1s linear,bottom .1s linear}
+/* what the handle holds, in one place that never moves */
+.f-read{flex:1 1 0;min-width:0;font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.rd{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden}
+.rd svg{flex:none}
+.bus:not(.efx) .f-read{opacity:.6}
+.bus:not(.empty):not(.bypassed) .f-lab span,.bus.empty .f-read{display:none}
 .f-land{position:absolute;left:0;right:0;bottom:0;height:var(--landh);padding:6px var(--gut) 14px;color:var(--onland)}
 .f-ctl{display:grid;gap:10px 8px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .f-empty{padding-top:16px;font-size:17px;max-width:590px;line-height:1.4}
@@ -188,6 +194,7 @@ html[data-dark] .sp-name span{opacity:.68}
 .bus.editing .f-ctl,.bus:not(.editing) .f-move,.bus.empty .f-ctl,.bus:not(.empty) .f-empty{display:none}
 .mv-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:36px}
 .mv-top b{font-size:17px;font-weight:600}
+.mv-top .mv-now{flex:1 1 0;min-width:84px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mv-top div{display:flex;gap:2px}
 .mv-top button{height:36px;padding:0 12px;font-weight:600;white-space:nowrap}
 .mv-top .go{background:var(--fill);color:var(--onfill);font-weight:700;padding:0 18px}
@@ -469,7 +476,8 @@ html[data-dark] .sheet{--sbg:#1E1B19;--stx:var(--c);--rbg:#2E2A27;--rtx:#F1EFEB;
   .sp-note{display:none}
   .sp-sw{left:auto;right:16px;top:4px;bottom:auto;width:64px;color:var(--onsky);box-shadow:inset 0 0 0 3px var(--onsky)}
   .bus.efx .sp-sw{background:var(--onsky);color:var(--sky)}
-  .f-top{padding-top:8px} .f-name{margin-top:8px} .f-lab span{display:none} .f-clear{padding:0 8px}
+  .f-top{padding-top:8px} .f-name{margin-top:8px} .f-lab span{display:none} .f-row{gap:8px} .f-clear{padding:0 8px}
+  @media(max-width:599px){ .f-read{display:none} }
   .f-ctl{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
   .f-ctl.few{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
   .mv-top button{padding:0 8px} .mv-top .go{padding:0 14px}
@@ -632,7 +640,7 @@ try{
 }
 async function optional(url){ try{ const r = await fetch(url); return r.ok ? await r.json() : null; }catch(e){ return null; } }
 const [MODMAP, HZ0] = await Promise.all([optional('sp404mk2-modulation.json'), optional('sp404mk2-horizon.json')]);
-const HZ = Object.assign({ groups:[], columns:[], effects:{}, labels:{}, starters:[] }, HZ0 || {});
+const HZ = Object.assign({ groups:[], columns:[], effects:{}, labels:{}, roles:{}, starters:[] }, HZ0 || {});
 
 document.getElementById('app').hidden = false;
 
@@ -1126,52 +1134,127 @@ function labelFor(name){
 
 /* ==========================================================================
    THE HORIZON — an effect as a silhouette
-   horizon() returns heights 0..1 across the band plus where the handle sits.
-   a and b are the two parameters the handle drags. Every shape keeps the handle
-   ON the line, so what you grab is the thing you are changing. All shapes share
-   one point count, which is what lets one morph into the next.
+   Two parameters per effect are the handle: a moves it along, b moves it up.
+   Every other parameter has a ROLE (horizon.json) that changes the shape in its
+   own way, so whatever you ride or mod, the picture answers. Roles come in two
+   kinds: some bend where each column looks up its height, the rest reshape the
+   heights afterwards.
+
+   A role only applies once its parameter is known. Until then the shape is
+   drawn as if it were neutral, because we do not know where the SP has it.
+
+   The handle always sits ON the finished line, and all shapes share one point
+   count, which is what lets one morph into the next.
    ========================================================================== */
-const HN = 320, GROUND = .07;
+const HN = 320, GROUND = .07, TAU = Math.PI*2;
 const rnd = i=>{ const s = Math.sin(i*127.1+11.7)*43758.5453; return s-Math.floor(s); };
-function horizon(kind, a, b, o){
-  const y = new Float32Array(HN+1), hx = .07+.86*a, hy = .2+.58*b, up = hy-GROUND, TAU = Math.PI*2;
-  let px = hx, py = hy;
+const frac = v => v-Math.floor(v);
+/* one cycle, crest at 0, in the order the SP lists its waveforms */
+const CYCLES = [p=>1-2*Math.abs(p-Math.round(p)), p=>Math.abs(p-Math.round(p))<.25?1:0, p=>.5+.5*Math.cos(p*TAU),
+                p=>1-frac(p), p=>1-frac(-p), p=>clamp(1.5-4*Math.abs(p-Math.round(p)),0,1)];
+function horizon(kind, a, b, o, m){
+  m = m || {};
+  const has = k => m[k] !== undefined, y = new Float32Array(HN+1);
+  /* noise is kept apart from the line until the end: the handle rides the line,
+     or it would rattle over every speck as it moves */
+  const fuzz = new Float32Array(HN+1);
+  const loud = (has('level') ? .38+.78*m.level : 1)*(has('wet') ? .18+.87*m.wet : 1)*(has('gate') && m.gate<.5 ? .24 : 1);
+  const hx = .07+.86*a, hy = .2+.58*b, up = hy-GROUND;
+  const eg = .05+.34*a, onset = .08+(has('pre') ? .26*m.pre : 0), q = kind==='chop' ? (has('density') ? 6+Math.round(18*m.density) : 16)*(m.double>.5?2:1) : 9;
+  /* where the handle stands along the band */
+  let px = kind==='echo' ? .05+eg*1.28 : kind==='space' ? Math.min(.95, onset+Math.max(.06,(hx-.08)/.42)*.42)
+         : kind==='steps' || kind==='chop' ? (Math.min(q-1,Math.floor(hx*q))+(kind==='chop'?.43:.5))/q : hx;
+  let bx = null;
+  if(kind==='eq'){ const n = o.bands.length; bx = o.bands.map((_,j)=> (j+.5)/n + (has('bandpos'+j) ? (m['bandpos'+j]-.5)*.62/n : 0)); px = bx[o.band||0]; }
+  /* roles that move columns: stretch about the handle, swing, snap to a grid */
+  const sh = has('shift') ? (m.shift-.5)*1.5 : 0, dbl = m.double>.5 && kind!=='chop' ? 2 : 1;
+  const at = x=>{
+    let d = x-px;
+    if(m.sync > .5) d = Math.round(d*24)/24;
+    if(m.lofi > .5) d = Math.round(d*14)/14;
+    if(sh) d *= 1+(d>0 ? sh : -sh);
+    d *= dbl;
+    if(has('swing')){ const s = (px+d)*q/2, f = frac(s), c = .5+.32*m.swing; return (Math.floor(s) + (f<c ? f/c*.5 : .5+(f-c)/(1-c)*.5))/(q/2); }
+    return px+d;
+  };
+  const rough = has('variant') ? m.variant : null;
   for(let i=0; i<=HN; i++){
-    const x = i/HN; let h = GROUND;
+    const x0 = i/HN, x = at(x0); let h = GROUND;
     switch(kind){
       case 'filter':{ const r = x-hx, bump = Math.exp(-(r/.055)*(r/.055)), k = o.mode;
         const body = .36*(k==='HPF' ? 1/(1+Math.exp(-r*30)) : k==='BPF' ? Math.exp(-(r/.16)*(r/.16)) : 1/(1+Math.exp(r*30)));
         h = GROUND + body + (up-(k==='BPF'?.36:.18))*bump; break; }
-      case 'eq':{ const n = o.bands.length, w = .81/n/2;
-        for(let j=0; j<n; j++) h += (.05+.68*o.bands[j])/(1+Math.exp((Math.abs(x-(j+.5)/n)-w)*n*23)); break; }
+      case 'eq':{ const n = bx.length, w = .81/n/2;
+        for(let j=0; j<n; j++) h += (.05+.68*o.bands[j])/(1+Math.exp((Math.abs(x-bx[j])-w)*n*23)); break; }
       case 'bands':{ const g = .045+.07*a, p = (x-hx)/g, f = Math.abs(p-Math.round(p));
         h = GROUND + (f < .12+.24*b ? up*Math.exp(-Math.pow((x-hx)/.42,2)) : 0); break; }
       case 'clip': h = GROUND + up*(.5+.5*clamp(Math.cos((x-hx)*31.4)*(1+a+4.5*a*a),-1,1)); break;
-      case 'crush':{ const q = 3+Math.round((1-b)*9), s = .5+.5*Math.cos((Math.round(x*34)/34-hx)*15.7); h = GROUND + up*Math.round(s*q)/q; break; }
+      case 'crush':{ const n = 3+Math.round((1-b)*9), s = .5+.5*Math.cos(Math.round((x-hx)*34)/34*15.7); h = GROUND + up*Math.round(s*n)/n; break; }
       case 'ring': h = GROUND + up*(.5+.5*Math.cos((x-hx)*(60+80*a))*Math.cos((x-hx)*9)); break;
-      case 'tape': h = GROUND + up*(.725+.275*Math.cos((x-hx)*11)) + (rnd(i)-.5)*.16*a + (rnd(i*3+5)>.955 ? .3*a : 0); break;
-      case 'echo':{ const g = .05+.34*a, k = Math.floor((x-.05)/g), f = (x-.05)/g-k, fb = .42+.55*b;
-        h = x>=.05 && f<.56 ? Math.max(GROUND, .82*Math.pow(fb,k)) : GROUND; px = .05+g*1.28; py = .82*fb; break; }
-      case 'cloud':{ const g = .05+.12*a, k = Math.round((x-hx)/g), d = (x-hx-k*g)/g;
-        h = GROUND + up*(k ? .3+.65*rnd(k*2+31) : 1)*Math.exp(-d*d*9); break; }
-      case 'space':{ const L = Math.max(.06,(hx-.08)/.42);
-        h = GROUND + up*Math.exp(-Math.pow(Math.max(0,x-.08)/L,1.7)*1.6)*(x<.08 ? x/.08 : 1)*(1-.13*(.5+.5*Math.cos(x*95))*clamp((x-.1)*6,0,1));
+      case 'tape': h = GROUND + up*(.725+.275*Math.cos((x-hx)*11)); fuzz[i] = ((rnd(i)-.5)*.18*a + (rnd(i*3+5)>.955 ? .3*a : 0))*loud; break;
+      case 'echo':{ const k = Math.floor((x-.05)/eg), f = (x-.05)/eg-k, fb = .42+.55*b, w = has('width') ? .16+.7*m.width : .56, top = .82*Math.pow(fb,Math.max(0,k));
+        h = GROUND;
+        if(x>=.05){ if(f<w) h = Math.max(GROUND, top*(has('alt') && m.alt>.5 && k%2===0 ? .5 : 1));
+          else if(has('taps')){ const n = 1+Math.round(m.taps*3), s = (f-w)/(1-w)*n; if(frac(s)>.42 && s<n) h = Math.max(GROUND, top*.62); } }
         break; }
-      case 'comb': h = GROUND + up*(1-Math.pow(Math.abs(Math.sin((x-hx)*Math.PI*(2+7*a))),.55)); break;
-      case 'steps':{ const s = Math.min(8,Math.floor(x*9)), t = Math.min(8,Math.floor(hx*9));
-        h = GROUND + up*(s===t ? 1 : Math.max(.12, 1-Math.abs(s-t)*.2-.12*rnd(s))); px = (t+.5)/9; break; }
-      case 'spikes':{ const d = Math.abs(x-hx), k = Math.round(d/.075); h = GROUND + up*Math.pow(.8,k)*Math.max(0,1-Math.abs(d-k*.075)/.075*2.6); break; }
-      case 'chop':{ const s = Math.floor(x*16), t = Math.floor(hx*16), r = rnd(s+Math.round(a*31)*17);
-        h = x*16-s > .86 ? GROUND : s===t ? hy : r>.36 ? GROUND+up*(.5+.5*rnd(s*5+2)) : GROUND; px = (t+.43)/16; break; }
-      case 'slow':{ const p = 1.2+3*(1-a); h = GROUND + up*(.5+.5*Math.cos(TAU*8*(Math.pow(1-x,p)-Math.pow(1-hx,p)))); break; }
-      case 'saw':{ const q = (x-hx)*(3+13*a); h = GROUND + up*(1-(q-Math.floor(q))); break; }
+      case 'cloud':{ const g = .05+.12*a, k = Math.round((x-hx)/g), d = (x-hx-k*g)/g; h = GROUND + up*(k ? .3+.65*rnd(k*2+31) : 1)*Math.exp(-d*d*9); break; }
+      case 'space':{ const L = Math.max(.06,(hx-.08)/.42);
+        h = GROUND + up*Math.exp(-Math.pow(Math.max(0,x-onset)/L,1.7)*1.6)*(x<onset ? Math.max(0,1-(onset-x)/.08) : 1)*(1-.13*(.5+.5*Math.cos(x*95))*clamp((x-onset)*6,0,1)); break; }
+      case 'comb': h = GROUND + up*(1-Math.pow(Math.abs(Math.sin((x-hx)*Math.PI*(2+7*a))),.8)); break;
+      case 'steps':{ const s = clamp(Math.floor(x*9),0,8), t = Math.min(8,Math.floor(hx*9)); h = GROUND + up*(s===t ? 1 : Math.max(.12, 1-Math.abs(s-t)*.2-.12*rnd(s))); break; }
+      case 'spikes':{ const d = Math.abs(x-hx), k = Math.round(d/.075), fall = has('sustain') ? .5+.48*m.sustain : .8, wide = has('spread') ? 4.6-3.4*m.spread : 2.6;
+        h = GROUND + up*Math.pow(fall,k)*Math.max(0,1-Math.abs(d-k*.075)/.075*wide); break; }
+      case 'chop':{ const s = Math.floor(x*q), t = Math.min(q-1,Math.floor(hx*q)), r = rnd(s+Math.round(a*31)*17);
+        h = frac(x*q) > .86 ? GROUND : s===t ? hy : r>.36 ? GROUND+up*(.5+.5*rnd(s*5+2)) : GROUND; break; }
+      case 'slow':{ const p = 1.2+3*(1-a), u = clamp(x,0,1); h = GROUND + up*(.5+.5*Math.cos(TAU*8*(Math.pow(1-u,p)-Math.pow(1-hx,p)))); break; }
+      case 'saw': h = GROUND + up*(1-frac((x-hx)*(3+13*a))); break;
       case 'flat': h = GROUND*.8; break;
-      default: h = GROUND+.1 + (up-.1)*(.5+.5*Math.cos((x-hx)*TAU*(2+7*a)));            // 'wave'
+      default:{ const f = 2+7*a, c = has('cycle') ? CYCLES[Math.min(5,Math.floor(m.cycle*6))] : CYCLES[2]; h = GROUND+.1 + (up-.1)*c((x-hx)*f); }      // 'wave'
     }
-    y[i] = clamp(h, 0, .94);
+    /* ---- roles that reshape heights. t is height as a share of the crest, so
+       bending t leaves the crest, and with it the handle, where it was ---- */
+    if(kind !== 'flat'){
+      const near = x0-px, crest = Math.max(.08, kind==='echo' ? .82-GROUND : kind==='eq' ? .8 : up);
+      let t = clamp((h-GROUND)/crest, 0, 1.4);
+      if(has('squash')) t = Math.max(t+(Math.pow(t,.22)-t)*m.squash, .62*m.squash);      // the quiet parts come up
+      if(has('edge'))   t = Math.pow(t, 1+3.4*m.edge);
+      if(rough != null) t = Math.pow(t, .45*Math.pow(5.5,rough))*(1-(.18+.42*rough)*(.5-.5*Math.cos(near*TAU*(4+13*rough))));
+      if(m.lofi > .5)   t = Math.round(t*3)/3;
+      if(m.sync > .5 && frac(near*24+.5) > .78) t = t > .3 ? t*.25 : .2/crest*(up > .1 ? .6 : .4);   // bars on a grid: cut where it is tall, ticks where it is flat
+      if(has('trem'))   t *= 1-.8*m.trem*(.5-.5*Math.cos(near*TAU*7));
+      if(has('alt') && m.alt > .5 && kind!=='echo' && Math.round(near*8)%2) t *= .42;
+      if(has('ripple') || has('ripplerate')){                                                    // the effect's own LFO
+        const dep = has('ripple') ? m.ripple : .45, w = .5-.5*Math.cos(near*TAU*(2+15*(has('ripplerate') ? m.ripplerate : .3)));
+        t = t*(1-.55*dep*w) + (t < .5 ? .42*dep*w : 0)*(1-t*2 > 0 ? 1-t*2 : 0);
+      }
+      if(has('wobble') || has('wobblerate')) t *= 1-.58*(has('wobble')?m.wobble:.45)*(.5-.5*Math.cos(near*TAU*(1.2+7*(has('wobblerate')?m.wobblerate:.3))));
+      if(has('attack')) t *= (1-.95*m.attack*Math.pow(1-x0,.7))*(1+.5*m.attack*x0);
+      if(has('pan'))    { const two = has('pan2'), odd = Math.floor(x0*9)%2; if(!two || !odd) t *= Math.max(.08, 1+(m.pan-.5)*1.7*(2*x0-1)); }
+      if(has('pan2')    && (Math.floor(x0*9)%2 || !has('pan'))) t *= Math.max(.08, 1+(m.pan2-.5)*1.7*(2*x0-1));
+      if(has('lowcut')) t *= 1-.88*m.lowcut*clamp(1-x0/(.12+.5*m.lowcut),0,1);
+      if(has('highcut'))t *= 1-.88*(1-m.highcut)*clamp(1-(1-x0)/(.2+.75*(1-m.highcut)),0,1);
+      if(has('dropout') && Math.abs(near)>.03 && rnd(Math.floor(x0*24)+3) < m.dropout*.62) t *= .3;
+      if(has('level'))  t *= .38+.78*m.level;
+      if(has('gate')    && m.gate < .5) t *= .24;
+      h = GROUND + t*crest;
+      if(has('voices')) for(let j=0; j<3; j++){ const v = Math.floor(m.voices*11.99), c = .06+.88*rnd(v*7+j*13+2); h = Math.max(h, GROUND+(.3+.42*rnd(v*3+j*5+1))*clamp(1.6-Math.abs(x0-c)/.016,0,1)); }
+      if(has('low'))    h += ((m.low-.5)*.56+(has('lowfreq') ? .13 : 0))*Math.exp(-Math.pow(x0/(.1+.42*(has('lowfreq')?m.lowfreq:.45)),2));
+      else if(has('lowfreq')) h += .16*Math.exp(-Math.pow(x0/(.1+.42*m.lowfreq),2));
+      if(has('mid'))    h += (m.mid-.5)*.5*Math.exp(-Math.pow((x0-.5)/.15,2));
+      if(has('high'))   h += (m.high-.5)*.56*Math.exp(-Math.pow((1-x0)/.28,2));
+      if(has('tilt'))   h += (m.tilt-.5)*.62*(x0-.5);
+      if(has('drive')  && h > GROUND+.05) fuzz[i] += .3*loud*m.drive*(Math.abs(frac(x0*46)*2-1)-.5);
+      if(has('grain'))  fuzz[i] += ((rnd(i+7)-.5)*.28*m.grain + (rnd(i*3+5)>.965 ? .18*m.grain : 0))*loud;
+      if(has('wet'))    { const dry = GROUND+.09+.035*Math.cos(x0*17); h = dry+(h-dry)*(.18+.87*m.wet); }
+    }
+    y[i] = h;
   }
-  if(kind === 'space') py = y[Math.round(px*HN)];
-  if(kind === 'eq'){ const j = o.band||0; px = (j+.5)/o.bands.length; py = GROUND+.05+.68*o.bands[j]; }
+  /* darker sound, rounder shape */
+  if(has('soft') && kind !== 'flat'){ const r = Math.round(m.soft*17); if(r) for(let pass=0; pass<2; pass++){ const s = Float32Array.from(y); let sum = 0; for(let i=-r; i<=r; i++) sum += s[clamp(i,0,HN)]; for(let i=0; i<=HN; i++){ y[i] = sum/(2*r+1); sum += s[clamp(i+r+1,0,HN)]-s[clamp(i-r,0,HN)]; } } }
+  const c = Math.round(clamp(px,0,1)*HN), low = kind==='flat' ? 0 : .025;
+  /* a saw's tip falls between two columns; take the taller one */
+  const py = clamp(kind==='saw' ? Math.max(y[c], y[Math.max(0,c-1)], y[Math.min(HN,c+1)]) : y[c], low, .94);
+  for(let i=0; i<=HN; i++) y[i] = clamp(y[i]+fuzz[i], low, .94);
   return { y, px, py };
 }
 function horizonPath(y){
@@ -1179,24 +1262,40 @@ function horizonPath(y){
   for(let i=0; i<=HN; i++) s += (i?'L':'') + (i/HN*1000).toFixed(1) + ' ' + Math.round(1000-y[i]*1000);
   return s + 'L1000 1004Z';
 }
-/* which shape a bus draws, worked out once when its effect changes */
+/* which shape a bus draws, and what each of its parameters does to it; worked
+   out once when its effect changes */
 function shapeFor(name){
-  if(isOffName(name)) return { kind:'flat' };
+  if(isOffName(name)) return { kind:'flat', roles:[] };
   const ps = PARAMS[name], spec = HZ.effects[name] || {};
   /* Direct FX slots recall whatever the user stored there, so the six controls
      have no names: draw them as six plain bands you can pull up and down */
-  if(!ps) return { kind:'eq', bands:CTRL_CCS.map((_,i)=>i) };
+  if(!ps) return { kind:'eq', bands:CTRL_CCS.map((_,i)=>i), roles:[] };
   const idx = n => { const p = ps.find(q=>q.name === n); return p ? CTRL_CCS.indexOf(p.cc) : -1; };
-  if(spec.shape === 'eq') return { kind:'eq', bands:spec.bands.map(idx).filter(i=>i>=0) };
-  const x = idx(spec.x), y = idx(spec.y), mode = ps.findIndex(p=> (rangeOf(p).opts||[]).includes('LPF'));
-  return { kind:spec.shape || 'wave', x:x<0?0:x, y:y<0?Math.min(1,ps.length-1):y, mode:mode<0?null:CTRL_CCS.indexOf(ps[mode].cc) };
+  const mode = ps.findIndex(p=> (rangeOf(p).opts||[]).includes('LPF'));
+  const s = { kind:spec.shape || 'wave', mode:mode<0 ? null : CTRL_CCS.indexOf(ps[mode].cc) };
+  if(s.kind === 'eq') s.bands = spec.bands.map(idx).filter(i=>i>=0);
+  else{ const x = idx(spec.x), y = idx(spec.y); s.x = x<0 ? 0 : x; s.y = y<0 ? Math.min(1,ps.length-1) : y; }
+  const taken = new Set((s.bands||[s.x,s.y]).concat(s.mode));
+  /* anything without a role still shows: 'variant' changes the texture */
+  s.roles = ps.map(p=>({ i:CTRL_CCS.indexOf(p.cc), role:(spec.roles||{})[p.name] || HZ.roles[p.name] || 'variant' })).filter(r=> r.i>=0 && !taken.has(r.i));
+  return s;
 }
-function solveHorizon(bus){
+/* a and b stand in for the handle's two parameters, for asking "what if" */
+function solveHorizon(bus, a, b){
   const s = bus.shape, v = i => bus.knobs[i].view()/127;
   if(!bus.efx || s.kind === 'flat') return horizon('flat',0,0,{});
-  if(s.kind === 'eq') return horizon('eq',0,0,{ bands:s.bands.map(v), band:bus.band||0 });
+  const m = {}; s.roles.forEach(r=>{ if(bus.knobs[r.i].known()) m[r.role] = v(r.i); });
+  if(s.kind === 'eq') return horizon('eq',0,0,{ bands:s.bands.map((i,j)=> b != null && j === (bus.band||0) ? b : v(i)), band:bus.band||0 }, m);
   const p = s.mode != null ? bus.param(s.mode) : null;
-  return horizon(s.kind, v(s.x), v(s.y), { mode:p ? showVal(p, bus.knobs[s.mode].view()) : 'LPF' });
+  return horizon(s.kind, a == null ? v(s.x) : a, b == null ? v(s.y) : b, { mode:p ? showVal(p, bus.knobs[s.mode].view()) : 'LPF' }, m);
+}
+/* Where must a parameter be for the handle to land under the pointer? Asked of
+   the picture itself rather than worked out per shape, so it stays right
+   whatever the other parameters are doing to it. */
+function aim(target, probe){
+  let lo = 0, hi = 1;
+  for(let n=0; n<8; n++){ const mid = (lo+hi)/2; probe(mid) < target ? lo = mid : hi = mid; }
+  return (lo+hi)/2;
 }
 /* Repaints batch through one rAF: a drag, an LFO tick and a mirrored CC can all
    land inside the same frame and only the last one matters. */
@@ -1208,12 +1307,13 @@ function queueHill(bus){
 function paintHill(bus){
   const h = solveHorizon(bus), s = bus.shape, u = bus.ui;
   u.path.setAttribute('d', horizonPath(h.y));
-  if(s.kind === 'flat' || !bus.efx || bus.ch !== openCh) return;
-  u.dot.style.left = h.px*100+'%'; u.dot.style.bottom = h.py*100+'%';
-  u.dot.classList.toggle('flip', h.px > (narrowMQ.matches ? .5 : .6));
-  const line = i => { const p = bus.param(i); return bus.nameOf(i) + '  ' + bus.showKnob(i); };
-  const eq = s.kind === 'eq', i = eq ? s.bands[bus.band||0] : s.x;
-  u.tag1.textContent = line(i); u.tag2.textContent = eq ? '' : line(s.y);
+  if(bus.ch !== openCh) return;
+  if(s.kind !== 'flat' && bus.efx){ u.dot.style.left = h.px*100+'%'; u.dot.style.bottom = h.py*100+'%'; }
+  /* the two values the handle holds, printed in one fixed place: a label that
+     chased the dot had to jump sides to stay on screen */
+  const line = (r, i)=>{ r.hidden = i == null; if(i != null){ r.children[1].textContent = bus.nameOf(i); r.children[2].textContent = bus.showKnob(i); } };
+  const none = s.kind === 'flat', eq = s.kind === 'eq';
+  line(u.readX, none || eq ? null : s.x); line(u.readY, none ? null : eq ? s.bands[bus.band||0] : s.y);
 }
 
 /* ==========================================================================
@@ -1274,20 +1374,22 @@ function buildBus(bus){
 
   /* open */
   const face = div('face');
-  const grab = div('f-grab'), dot = div('dot'), tag = div('tag'), tag1 = div(), tag2 = div();
-  tag.append(tag1, tag2); dot.appendChild(tag); grab.appendChild(dot);
+  const grab = div('f-grab'), dot = div('dot'); grab.appendChild(dot);
+  const reading = d => { const r = div('rd'); r.innerHTML = svgPath(d,14,14,2.4); r.append(span(), el('b')); return r; };
+  const readX = reading('M0 7h14M3.500 3L0 7l3.500 4M10.500 3L14 7l-3.500 4'), readY = reading('M7 0v14M3 3.500L7 0l4 3.500M3 10.500L7 14l4-3.500'), reads = div('f-read');
+  reads.append(readX, readY);
   const top = div('f-top'), row = div('f-row'), lab = div('f-lab', bus.label), flow = span(), btns = div('f-btns');
   lab.appendChild(flow);
   const clear = btn('f-clear','Clear'), hold = btn('f-hold'), sw = btn('f-sw'), swT = el('b'); sw.appendChild(swT);
   btns.append(clear, hold, sw);
-  clear.title = 'Take the effect off this bus (selects OFF)'; clear.addEventListener('click', ()=> pickEffect(ch, 0)); row.append(lab, btns);
+  clear.title = 'Take the effect off this bus (selects OFF)'; clear.addEventListener('click', ()=> pickEffect(ch, 0)); row.append(lab, reads, btns);
   const name = el('h2','f-name'); top.append(row, name);
   const ctl = div('f-land f-ctl'), move = div('f-land f-move'), empty = div('f-land f-empty');
   empty.textContent = 'Pick an effect and it goes straight on. The app can’t see what’s already loaded on the SP, so start from here and the two will match.';
   face.append(grab, top, ctl, move, empty);
   root.append(svg, spine, face);
   bus.root = root;
-  bus.ui = { path, dot, tag1, tag2, spName, note, spSw, opener, flow, hold, sw, swT, name, ctl, move, knobs:[] };
+  bus.ui = { path, dot, readX, readY, spName, note, spSw, opener, flow, hold, sw, swT, name, ctl, move, knobs:[] };
 
   /* ---- on, off, and only-while-held ---- */
   bus.paintEfx = ()=>{
@@ -1318,22 +1420,25 @@ function buildBus(bus){
     const s = bus.shape; if(!rect || s.kind === 'flat') return;
     const x = clamp((e.clientX-rect.left)/rect.width,0,1), y = clamp(1-(e.clientY-rect.top)/rect.height,0,1);
     const put = (i,t)=> bus.knobs[i].set(clamp(t,0,1)*127);
-    if(s.kind === 'eq'){ if(e.type === 'pointerdown') bus.band = Math.min(s.bands.length-1, Math.floor(x*s.bands.length)); put(s.bands[bus.band], (y-.12)/.68); }
-    else if(s.kind === 'echo'){ put(s.x, ((x-.05)/1.28-.05)/.34); put(s.y, (y/.82-.42)/.55); }
-    else if(s.kind === 'space'){ put(s.x, (x-.07)/.86); put(s.y, ((y-GROUND)/.64+GROUND-.2)/.58); }
-    else{ put(s.x, (x-.07)/.86); put(s.y, (y-.2)/.58); }
+    if(s.kind === 'eq'){
+      if(e.type === 'pointerdown') bus.band = Math.min(s.bands.length-1, Math.floor(x*s.bands.length));
+      put(s.bands[bus.band], aim(y, b=> solveHorizon(bus,null,b).py));
+    }else{
+      const a = s.kind === 'echo' || s.kind === 'space' ? aim(x, a=> solveHorizon(bus,a,null).px) : clamp((x-.07)/.86,0,1);
+      put(s.x, a); put(s.y, aim(y, b=> solveHorizon(bus,a,b).py));
+    }
     queueHill(bus);
   };
   grab.addEventListener('pointerdown', e=>{
     if(e.button || bus.shape.kind === 'flat') return;
     e.preventDefault(); rect = grab.getBoundingClientRect();
     try{ grab.setPointerCapture(e.pointerId); }catch(_){}
-    root.classList.add('live');
+    root.classList.add('live','held');
     if(!bus.efx){ bus.setEfx(true); sendCC(ch, CC_SW, 127); }      // pulling the line up switches it on
     drag(e);
   });
   grab.addEventListener('pointermove', drag);
-  const drop = ()=>{ rect = null; bus.paintLive(); };
+  const drop = ()=>{ rect = null; root.classList.remove('held'); bus.paintLive(); };
   grab.addEventListener('pointerup', drop); grab.addEventListener('pointercancel', drop);
   grab.title = 'Drag the shape';
   bus.paintLive = ()=> root.classList.toggle('live', !!rect || Object.values(modLanes).some(L=>L.ch === ch && L.running));
@@ -1352,6 +1457,7 @@ function buildBus(bus){
       u.fad.setAttribute('aria-valuenow', k.get()); u.fad.setAttribute('aria-valuetext', t);
       const sp = k.span(); if(sp){ u.sp.style.bottom = sp[0]/127*100+'%'; u.sp.style.height = (sp[1]-sp[0])/127*100+'%'; }
     }
+    if(moveUI && editing && editing.ch === ch && editing.i === i) moveUI.live();
     /* times read differently once SYNC is on */
     const p = bus.param(i); if(p && p.name === 'SYNC') bus.ui.knobs.forEach((x,j)=>{ if(x && j !== i && !x.segs) x.val.textContent = bus.showKnob(j); });
   };
@@ -1401,6 +1507,7 @@ function buildBus(bus){
     bus.lastFx = nm; busEffect[ch] = nm;
     if(!changed) return;
     bus.shape = shapeFor(nm);
+    root.classList.toggle('stepped', bus.shape.kind === 'steps' || bus.shape.kind === 'chop');
     const none = isOffName(nm);
     root.classList.toggle('empty', none);
     name.textContent = none ? 'Pick an effect' : nm;
@@ -1701,7 +1808,7 @@ function openMove(bus, i){
   const set = patch => { if(lane()) setLane(bus.ch, i, patch); paint(); };
   const box = bus.ui.move; box.innerHTML = '';
 
-  const top = div('mv-top'), title = el('b'), acts = div(), pause = btn(), rm = btn(null,'Remove'), done = btn('go','Done');
+  const top = div('mv-top'), title = el('b'), now = el('b','mv-now'), acts = div(), pause = btn(), rm = btn(null,'Remove'), done = btn('go','Done');
   pause.addEventListener('click', ()=>{ set({ running:!lane().running });
     if(!lane().running){ bus.knobs[i].showMod(null); sendCC(bus.ch, CTRL_CCS[i], bus.knobs[i].get()); } });
   rm.addEventListener('click', ()=>{ clearLane(bus.ch, i); closeMove(); });
@@ -1719,7 +1826,7 @@ function openMove(bus, i){
     });
     acts.appendChild(use);
   }
-  acts.append(pause, rm, done); top.append(title, acts);
+  acts.append(pause, rm, done); top.append(title, now, acts);
 
   const mid = div('mv-mid'), left = div('mv-l'), right = div('mv-r');
   const shapes = div('mv-shapes'); shapes.setAttribute('role','group'); shapes.setAttribute('aria-label','Shape');
@@ -1760,8 +1867,8 @@ function openMove(bus, i){
     why.textContent = sg ? sg.why : L.mode === 'sync' && !clockLive() ? 'In time with the tempo above. Turn MIDI Sync Out ON on the SP to lock to it.' : 'The fader still sets the middle. The mod rides on top of it.';
     why.title = why.textContent;
   }
-  moveUI = { paint, centre };
-  paint(); bus.root.classList.add('editing'); queueHill(bus);
+  moveUI = { paint, centre, live:()=>{ now.textContent = bus.showKnob(i); } };
+  paint(); moveUI.live(); bus.root.classList.add('editing'); queueHill(bus);
 }
 
 /* ==========================================================================
@@ -1792,9 +1899,9 @@ if(ROUTING && Array.isArray(ROUTING.params)){
     Object.values(links).forEach(f=>f());
     const s = serial(), by = bypassed(), dryIn = /before/i.test(st.dryRouting);
     const text = { 1: s ? 'runs into Bus 2' : 'beside Bus 2', 2: s ? 'after Bus 1' : 'beside Bus 1',
-      3: by ? 'bypassed on your SP' : dryIn ? 'on the whole mix, dry sound included' : 'on the whole mix', 4: by ? 'bypassed on your SP' : 'on the whole mix',
+      3: by ? 'bypassed' : dryIn ? 'on the whole mix, dry sound included' : 'on the whole mix', 4: by ? 'bypassed' : 'on the whole mix',
       5: /dry/i.test(st.inputBus) ? 'before everything, then straight out' : 'before everything, then '+st.inputBus.replace('BUS','Bus') };
-    BUSES.forEach(b=>{ b.ui.flow.textContent = text[b.ch]; b.ui.note.textContent = by && (b.ch === 3 || b.ch === 4) ? 'Bypassed' : ''; });
+    BUSES.forEach(b=>{ b.ui.flow.textContent = text[b.ch]; b.root.classList.toggle('bypassed', by && (b.ch === 3 || b.ch === 4)); b.ui.note.textContent = by && (b.ch === 3 || b.ch === 4) ? 'Bypassed' : ''; });
   }
   routeApi = { get: ()=> Object.assign({}, st), apply,
     set: obj=>{ if(!obj) return;

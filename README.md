@@ -18,7 +18,7 @@ One screen. The left side is the sound, the right side is the pads. The pads nev
 
 **The five buses** run left to right the way the signal flows: Input, Bus 1, Bus 2, Bus 3, Bus 4. Each has its own colour, and the open one lends that colour to the rest of the page. Closed buses are spines you can click open or switch on and off.
 
-- **The shape** is the effect: a slope for a filter, falling towers for an echo, a hillside for a reverb. Drag it to move its two main controls together. A bus that is off is flat.
+- **The shape** is the effect: a slope for a filter, falling towers for an echo, a hillside for a reverb. Drag it to move its two main controls together. Every other control changes the shape too, in its own way: level raises it, a high cut wears down the far end, balance sinks it toward dry, sync snaps it to a grid. So when you ride or mod something, you can see it. A bus that is off is flat.
 - **Faders** cover every CTRL parameter in real units where the manual pins the scale down. Short lists (LPF / BPF / HPF, OFF / ON) are switches. "SP's own" means the app has not set that control yet, so the unit is using its own value.
 - **Hold to punch in / Hold to cut** flips the effect only while held.
 - **Mod** puts an LFO on a fader, in time with the SP's clock or free, with a suggested setting for most parameters.

@@ -23,7 +23,10 @@ Open http://localhost:8404/ in Chrome or Edge (Web MIDI needs a Chromium browser
 ## Design rules ("Horizon")
 There is one look in two lights. **Dark is the default** (`data-dark` on `<html>`, set in the markup); light is opt-in and stored as `sp404_look` only when someone presses the button. Never write the default to storage. Keep these or it stops being one design:
 - **Colour is the bus.** `--c1`..`--c5` belong to the buses and the open one is lent to the page as `--c`. Do not colour anything else; Stop all is the only exception.
-- **Every effect is a silhouette** drawn by `horizon()`. The handle must sit ON the line and follow the pointer, so a new shape needs its inverse in the bus's `drag()` if it does not use the default mapping. All shapes share one point count so they can morph.
+- **Every effect is a silhouette** drawn by `horizon()`. The handle must sit ON the line and follow the pointer; `aim()` finds the parameter value by asking the picture, so new shapes need no inverse. All shapes share one point count so they can morph.
+- **Every parameter changes the picture.** Two are the handle (`x`, `y`, or `bands`); each of the rest has a role in `sp404mk2-horizon.json` (`roles`, with per-effect overrides) that `horizon()` applies once the value is known. A new effect or parameter needs a role, or it falls back to `variant`. Two parameters of one effect must not share a role.
+- **Noise never moves the handle.** Grain goes in `fuzz`, added after the handle's height is read.
+- **The handle's values are printed in one fixed place** (`.f-read`), never in a label that follows the dot: following meant jumping sides at the edges.
 - **Flat.** No gradients as decoration, bevels, shadows or rounded corners.
 - **Never show a value we do not know.** `known()` on a parameter is false until it is set here or reported by the SP; the fader then reads "SP's own". Only resolve a range to real units in `parseRange()` when the map's text pins the scale down.
 - **No dropdowns for effects.** Everything a bus can hold stays visible and one click away.
