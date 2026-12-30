@@ -13,7 +13,7 @@ python3 -m http.server 8404
 Open http://localhost:8404/ in Chrome or Edge (Web MIDI needs a Chromium browser; `file://` won't work because the app `fetch`es the JSON files).
 
 ## Architecture
-- `index.html` — the entire app. Effects side (`#fxPage`: five buses + shelf), playing side (`#playPage`: six surfaces), and three sheets (find, scenes, connection).
+- `index.html` — the entire app. `#stage` is a grid of three areas: `#buses` (the five bands), `#dock` (windows that tile: Effects, Keys, Voice, Patterns, DJ) and `#padsPage` (pads + looper), plus three sheets (find, scenes, connection). Below 1280px it splits into two pages, `data-page="fx"` and `"play"`.
 - `sp404mk2-midi-map.json` — **single source of truth** for the MIDI panels. Every effect name, CC number, parameter, and note range is loaded from here at runtime. Do NOT hardcode effect names or CC values in the UI code — render from the JSON.
 - `sp404mk2-shortcuts.json` — the hardware button combos in Find anything, same runtime-render pattern.
 - `sp404mk2-modulation.json` — suggested movements per effect. Opinions, not MIDI facts.
@@ -27,6 +27,8 @@ There is one look, plus Dim (`data-dim` on `<html>`, key `sp404_dim`). Keep thes
 - **Flat.** No gradients as decoration, bevels, shadows or rounded corners.
 - **Never show a value we do not know.** `known()` on a parameter is false until it is set here or reported by the SP; the fader then reads "SP's own". Only resolve a range to real units in `parseRange()` when the map's text pins the scale down.
 - **No dropdowns for effects.** Everything a bus can hold stays visible and one click away.
+- **The pads are never compromised.** Nothing covers, replaces or resizes them except the looper section under them. Anything new that wants space is a window: add it to `WINS` with its least useful width and `layoutWins()` tiles it.
+- **Pad icons** (`PAD_ICONS`) are solid silhouettes on a 48 grid that must read at 30px. Only hand-picked icons are stored (`sp404_padicons`); the rest are derived from the pad's name each time, so do not write derived ones to storage.
 - Saved state is still format v1 (`collectState` / `applyState`). Scenes, share links and exports from before the redesign must keep loading.
 
 ## Local-only `plans/` folder (git-ignored — NEVER pushed)

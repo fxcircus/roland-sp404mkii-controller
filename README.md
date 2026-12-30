@@ -14,7 +14,7 @@ Then open http://localhost:8404/ in **Chrome or Edge** (`file://` won't work bec
 
 ## UI
 
-One screen. The left side is the sound, the right side is what you play.
+One screen. The left side is the sound, the right side is the pads. The pads never move and nothing opens over them.
 
 **The five buses** run left to right the way the signal flows: Input, Bus 1, Bus 2, Bus 3, Bus 4. Each has its own colour, and the open one lends that colour to the rest of the page. Closed buses are spines you can click open or switch on and off.
 
@@ -22,12 +22,14 @@ One screen. The left side is the sound, the right side is what you play.
 - **Faders** cover every CTRL parameter in real units where the manual pins the scale down. Short lists (LPF / BPF / HPF, OFF / ON) are switches. "SP's own" means the app has not set that control yet, so the unit is using its own value.
 - **Hold to punch in / Hold to cut** flips the effect only while held.
 - **Move** makes a fader move by itself, in time with the SP's clock or free, with a suggested movement for most parameters.
-- **The shelf** lists every effect the open bus can hold, grouped by what it does. One click selects it and switches it on.
-- **The routing sentence** ("Input goes into Bus 1...") is where you tell the app how the unit is set up. Click the underlined words. It is never sent.
+- **The Effects window** lists every effect the open bus can hold, grouped by what it does. One click selects it and switches it on.
+- **The routing sentence** ("Input into Bus 1...") is where you tell the app how the unit is set up. Click the underlined words. It is never sent.
 
-**The playing side** has six surfaces: Pads (banks A-J, velocity, pad names, external input), Keys (chromatic, CH16), Voice (vocoder keys and pitch bend, CH11), Patterns, Looper and DJ.
+**The pads side** has banks A-J, velocity and external input. **Label pads** gives each pad a name and one of 23 icons (kick, snare, hats, cymbal, bass, synth, vocal and so on). A name picks its own icon, so "Kick 2" gets a kick; choose another, or none, to override it. The **looper** sits directly under the pads and folds away when you don't need it.
 
-**Along the top:** connection (ports, follow the SP, tempo, MIDI monitor), tempo (tap it, or let the SP's clock set it), scenes (save, load, share link, export, import), **Find anything** (press `/`; searches effects, actions and all 70 hardware button combos), **Dim** for dark rooms, and **Stop all**.
+**Windows** open under the bands: Effects, Keys (chromatic, CH16), Voice (vocoder keys and pitch bend, CH11), Patterns and DJ. Click several and they tile side by side, as many as fit at a playable width; closing one brings back whatever it pushed out. On screens too narrow for both sides, Effects and Play become two pages.
+
+**Along the top:** connection (ports, follow the SP, tempo, MIDI monitor), tempo (tap it, or let the SP's clock set it), scenes (save, load, share link, export, import), **Donate**, **Find** (press `/`; searches effects, actions and all 70 hardware button combos), **Dim** for dark rooms, and **Stop all**.
 
 Slider gestures: drag, Shift for fine, wheel to nudge, arrow keys when focused, double-click for the default.
 

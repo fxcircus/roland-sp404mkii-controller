@@ -42,7 +42,7 @@ try{ if(localStorage.getItem('sp404_dim') === '1') document.documentElement.setA
   --stop:#E3161F;
   --display:'Anybody','Archivo','Arial Black',system-ui,sans-serif;
   --body:'Archivo','Helvetica Neue',Arial,system-ui,sans-serif;
-  --gut:24px; --landh:206px; --spine:84px; --hillh:74px; --panelw:440px; --row:28px;
+  --gut:24px; --landh:206px; --spine:84px; --hillh:74px; --panelw:440px; --row:28px; --dockh:248px;
 }
 html[data-dim]{
   --c1:#DE5230; --c2:#D49B14; --c3:#3F97DA; --c4:#957FDD; --c5:#D8779F;
@@ -76,6 +76,9 @@ h1,h2,h3,p{margin:0}
 #top h1{display:flex;align-items:center;padding:0 20px;font:800 20px/1 var(--display);font-stretch:110%;letter-spacing:-.01em;white-space:nowrap}
 .tb{display:flex;align-items:center;gap:10px;height:64px;padding:0 14px;font-weight:600;white-space:nowrap}
 #linkBtn{padding-left:0;font-weight:400}
+#stopMotion{padding:0 14px 0 6px}
+#coffeeBtn{align-self:center;height:44px;margin:0 4px;padding:0 16px;background:var(--text);color:var(--paper);text-decoration:none;font-weight:700}
+@media(hover:hover){#coffeeBtn:hover{background:var(--c);color:var(--ink)}}
 .lamp{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 3px var(--stop)}
 .lamp.on{background:#1FA35B;box-shadow:none}
 #tapBtn{gap:8px}
@@ -92,9 +95,12 @@ h1,h2,h3,p{margin:0}
 #panicBtn:active{background:#fff;color:var(--stop)} #panicBtn:active i{background:var(--stop)}
 
 /* ---------- stage ---------- */
-#stage{position:relative;flex:1 1 0;min-height:0;display:flex}
-#fxPage{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-#buses{flex:1 1 auto;min-height:0;display:flex}
+/* The pads own the right side outright: nothing opens over them and nothing
+   shares their space except the looper, which is played with the same hand.
+   Everything else is a window in the dock, under the bands. */
+#stage{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template:"buses pads" minmax(0,1fr) "dock pads" auto / minmax(0,1fr) var(--panelw)}
+#buses{grid-area:buses;min-height:0;min-width:0;display:flex}
+#dock{grid-area:dock;min-width:0;min-height:0;padding:6px var(--gut) 14px;display:flex;flex-direction:column}
 
 /* ---------- a bus ---------- */
 .bus{
@@ -195,20 +201,31 @@ html[data-dim] .bus{--sky:#1E1B19;--land:var(--b);--onsky:var(--b);--onland:var(
 .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;pointer-events:none;white-space:nowrap}
 .bar .ov{background:var(--barfill,var(--wellfill));color:var(--barfilltx,#fff);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
 .bar.y{cursor:ns-resize;touch-action:none}
-.bar.y span{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;gap:0;padding:12px}
+.bar.y span{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;gap:0;padding:9px 11px}
 .bar.y .ov{clip-path:inset(calc(100% - var(--p,0%)) 0 0 0)}
-.bar.y u{font:800 32px/1 var(--display)}
+.bar.y u{font:800 26px/1 var(--display)}
 .bar u{text-decoration:none;font-variant-numeric:tabular-nums}
 .f-land .bar{--barbg:var(--trough);--bartx:var(--onland);--barfill:var(--fill);--barfilltx:var(--onfill)}
 
-/* ---------- the shelf ---------- */
-#shelf{flex:none;padding:14px var(--gut) 16px}
-.sh-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 24px;padding-bottom:10px}
-.sh-top h3{font:800 20px/1.2 var(--display);white-space:nowrap}
-.sh-l{display:flex;align-items:baseline;gap:18px}
+/* ---------- the dock: windows that tile ---------- */
+.dk-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px 20px;min-height:46px}
+#wins{display:flex;gap:3px;margin-left:-6px;flex:none}
+#wins button{height:36px;padding:0 13px;font-weight:600;white-space:nowrap}
+#wins button[aria-pressed=true]{background:var(--text);color:var(--paper)}
+.dk-t{display:none;font:800 20px/1.2 var(--display);white-space:nowrap}
 .txt{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-#route{line-height:1.6}
-#shelfGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px 10px}
+#route{font-size:14px;line-height:1.5}
+#dockBody{flex:1 1 auto;min-height:0;display:flex;gap:6px}
+.win{min-width:0;height:var(--dockh);background:var(--panel);color:#fff;padding:12px;container-type:size}
+.win-in{height:100%;display:flex;flex-direction:column;gap:10px}
+#w-fx{height:auto;min-height:var(--dockh);background:none;color:inherit;padding:4px 0 0;container-type:normal}
+.wt{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.wt .steps,.wt .banks{flex:1 1 220px;min-height:36px}
+.wt .bar{flex:0 1 190px;height:36px}
+@container (max-width:560px){ .wt .steps{flex:1 1 0;min-width:min-content;font-size:13px;gap:4px;flex-wrap:nowrap;white-space:nowrap} .wt .steps .kc{padding:0 6px} .wt .bar{flex:0 1 140px} .wt{gap:6px 10px} }
+@container (max-width:400px){ .wt .bar{flex:1 1 84px;min-width:0} .wt .bar span{padding:0 8px} }
+.wt .banks button{height:36px}
+#shelfGrid{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));gap:12px 10px}
 .sh-col{display:flex;flex-direction:column;gap:9px;min-width:0}
 .sh-g{font-size:13px;color:var(--soft);padding:0 8px 3px;white-space:nowrap}
 .sh-i{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;height:var(--row);padding:0 8px;font-weight:600;white-space:nowrap}
@@ -216,55 +233,102 @@ html[data-dim] .bus{--sky:#1E1B19;--land:var(--b);--onsky:var(--b);--onland:var(
 .sh-i em i{width:10px;height:10px}
 @media(hover:hover){.sh-i:hover{background:var(--c);color:var(--ink)}}
 .sh-i[aria-pressed=true]{background:var(--c);color:var(--ink)}
-.coffee-foot{display:none}
 
-/* ---------- playing side ---------- */
-#playPage{flex:0 0 var(--panelw);min-height:0;padding:0 16px 16px;background:var(--panel);color:#fff;display:flex;flex-direction:column;gap:12px}
-#tabs{display:flex;justify-content:space-between;margin:0 -6px;flex:none}
-#tabs button{height:56px;padding:0 6px;font-weight:600;color:#B9B4AC;white-space:nowrap}
-#tabs button[aria-selected=true]{color:#fff;box-shadow:inset 0 -4px 0 var(--c)}
-.surf{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:12px}
+/* ---------- the pads side ---------- */
+#padsPage{grid-area:pads;min-height:0;padding:16px 16px 16px;background:var(--panel);color:#fff;display:flex;flex-direction:column;gap:12px}
 .banks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;flex:none}
 .banks button{height:40px;text-align:center;font-weight:700;background:var(--well)}
 .banks button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;font-size:14px;color:#D8D4CD;flex:none}
 .kc{display:inline-flex;align-items:center;height:26px;padding:0 8px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
 .steps .do{height:36px;padding:0 14px;background:var(--c5);color:var(--ink);font-weight:700}
-.g16{flex:1 1 0;min-height:320px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}
+.g16{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}
 .pad{position:relative;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;background:var(--tile);color:var(--tiletext);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .pad .num{font:800 22px/1 var(--display)}
-.pad .nm{font-weight:600;line-height:1.15;overflow-wrap:anywhere}
-.pads-naming .nm:empty::before{content:'Name it';color:var(--c);filter:brightness(.72)}
-.pads-naming .pad{cursor:text}
-.pad input{position:absolute;left:6px;right:6px;bottom:6px;width:calc(100% - 12px);height:34px;border:0;padding:0 6px;background:var(--ink);color:#fff;font-size:15px;font-weight:600}
-#patGrid .num{font-size:38px}
+.pad .nm{font-weight:600;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#padGrid{min-height:260px}
+#padGrid .pad{container-type:size}
+/* the picture sits in the middle of a tall pad and in the corner of a wide one,
+   so it never lands on the name */
+.ic{position:absolute;left:50%;top:46%;width:min(50cqh,62cqw);height:min(50cqh,62cqw);transform:translate(-50%,-50%);pointer-events:none}
+.ic svg{display:block;width:100%;height:100%;fill:currentColor}
+.ic .h,.pi .h{fill:var(--hole,var(--tile))}
+.active-key .ic .h{fill:var(--c)}
+@container (max-height:104px) or (min-aspect-ratio:1.12/1){
+  .ic{left:auto;right:6px;top:6px;transform:none;width:min(50cqh,45cqw);height:min(50cqh,45cqw)}
+  .pad .nm{font-size:14px} .pad .num{font-size:19px}
+}
+@container (max-height:74px){ .pad .nm{-webkit-line-clamp:1} }
+.pads-label .pad{cursor:pointer}
+.pads-label .pad.sel{box-shadow:inset 0 0 0 5px var(--c)}
+.pads-label .pad:not(.sel){opacity:.62}
+html[data-dim] .pads-label .pad:not(.sel){opacity:.7}
+/* the label tray takes the place of the controls under the pads, never the pads */
+#labelTray{flex:none;display:flex;flex-direction:column;gap:8px}
+.lt-top{display:flex;gap:6px}
+.lt-top input{flex:1 1 0;min-width:0;height:48px;border:0;padding:0 12px;background:#fff;color:var(--ink);font-size:17px;font-weight:600}
+.lt-top button{flex:none;height:48px;padding:0 18px;background:var(--c);color:var(--ink);font-weight:700}
+#iconGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.pi{height:48px;display:grid;place-items:center;background:var(--well);--hole:var(--well)}
+.pi svg{width:30px;height:30px;fill:currentColor}
+.pi[aria-pressed=true]{background:#fff;color:var(--ink);--hole:#fff}
+.lt-say{font-size:14px;color:#D8D4CD;min-height:19px}
+.labelling #padFoot,.labelling #looper{display:none}
+#padsPage:not(.labelling) #labelTray{display:none}
+#patGrid .num{font-size:26px} #patGrid .pad{padding:7px 9px}
+#patGrid{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+@container (max-aspect-ratio:1.5/1){ #patGrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))} }
 .tile{padding:10px 14px;display:flex;align-items:flex-end;background:var(--tile);color:var(--tiletext);font-weight:700;font-size:17px}
 .active-key,.tile:active,.lit{background:var(--c)!important;color:var(--ink)!important}
 .foot{display:grid;grid-template-columns:5fr 3fr;gap:6px;flex:none}
 .foot>*,.foot .bar{height:48px;min-height:0;flex:none}
-.foot.one{grid-template-columns:1fr} .foot.two{grid-template-columns:1fr 1fr}
 .fb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:var(--well);font-weight:700;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none}
 .fb[aria-pressed=true]{background:var(--c);color:var(--ink)}
 
-.oct{position:relative;flex:1 1 0;min-height:110px}
-.oct .w{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+/* Octaves stack when the window is squarish and join into one keyboard when it
+   is wide. Joined, neighbours share a C, so the lower one drops its copy. */
+.oct{--n:8;position:relative;flex:1 1 0;min-height:0}
+.oct .w{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}
 .oct button{display:flex;align-items:flex-end;justify-content:center;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}
 .oct .w button{padding-bottom:9px;background:var(--key);color:var(--ink)}
 .oct .home{background:var(--c)}
-.oct .b{position:absolute;top:0;width:9%;height:56%;padding-bottom:7px;font-size:13px;background:#3A3632;color:#fff;box-shadow:0 0 0 3px var(--panel)}
-.octs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:9px}
+.oct .b{position:absolute;top:0;left:calc((var(--pos) - .34)*100%/var(--n));width:calc(68%/var(--n));height:58%;padding-bottom:6px;font-size:13px;background:#3A3632;color:#fff;box-shadow:0 0 0 3px var(--panel)}
+.octs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:7px}
+@container (min-aspect-ratio:2.6/1){
+  #chromaPads{flex-direction:row-reverse;gap:3px}
+  #chromaPads .oct{flex-grow:8} #chromaPads .oct:not(:first-child){--n:7;flex-grow:7}
+  #chromaPads .oct:not(:first-child) .w button:last-child{display:none}
+}
+@container (min-aspect-ratio:3.5/1){
+  #vocKbd{flex-direction:row-reverse;gap:3px}
+  #vocKbd .oct{flex-grow:8} #vocKbd .oct:not(:first-child){--n:7;flex-grow:7}
+  #vocKbd .oct:not(:first-child) .w button:last-child{display:none}
+}
 
-#loopGrid{flex:1 1 0;min-height:340px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:2.4fr repeat(3,1fr);gap:6px}
-#recBtn{grid-column:1/-1;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;background:var(--tile);color:var(--tiletext);font:800 40px/1 var(--display)}
-#recBtn i{width:44px;height:44px;border-radius:50%;background:var(--stop)}
+/* ---------- the looper: its own section under the pads ---------- */
+#looper{flex:none;display:flex;flex-direction:column;gap:6px;padding-top:12px;box-shadow:inset 0 3px 0 var(--well)}
+.lp-top{display:flex;align-items:center;gap:12px;height:40px}
+#loopToggle{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;height:40px;white-space:nowrap}
+#loopToggle b{font:800 18px/1 var(--display)}
+#loopToggle small{font-size:13px;color:#B9B4AC;overflow:hidden;text-overflow:ellipsis}
+#loopToggle svg{flex:none;transition:transform .2s}
+#looper.shut #loopToggle svg{transform:rotate(-90deg)}
+#loopFoot{flex:0 0 40%} #loopFoot .bar{height:40px;min-height:0}
+#looper.shut #loopFoot,#looper.shut #loopGrid{display:none}
+#loopGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:46px;gap:6px}
+#loopGrid .tile{padding:0 11px;align-items:center;font-size:15px;line-height:1.1}
+#recBtn{grid-column:span 2;padding:0 14px;display:flex;align-items:center;gap:12px;background:var(--tile);color:var(--tiletext);font:800 20px/1 var(--display)}
+#recBtn i{width:20px;height:20px;border-radius:50%;background:var(--stop)}
 #recBtn[aria-pressed=true]{background:var(--stop);color:#fff}
 #recBtn[aria-pressed=true] i{background:#fff;border-radius:0}
 
-#djDecks{flex:1 1 0;min-height:260px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#djBody{flex:1 1 0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
+@container (min-aspect-ratio:2.2/1){ #djBody{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:14px} .xf{display:flex;flex-direction:column} #xfade{flex:1 1 0;height:auto} }
+#djDecks{min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #djDecks .bar{--barfill:var(--c);--barfilltx:var(--ink)}
 #djDecks .bar:last-child{--barfill:#fff}
 .xf-l{display:flex;justify-content:space-between;padding-bottom:6px;font-weight:600}
-#xfade{position:relative;height:84px;background:var(--well);cursor:ew-resize;touch-action:none}
+#xfade{position:relative;height:56px;background:var(--well);cursor:ew-resize;touch-action:none}
 #xfade::before{content:'';position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;background:#6B655E}
 #xfade i{position:absolute;top:0;bottom:0;width:72px;background:#fff}
 
@@ -322,25 +386,38 @@ html[data-dim] .sheet{--sbg:#1E1B19;--stx:var(--c);--rbg:#2E2A27;--rtx:#F1EFEB;-
 /* ---------- smaller desktops ---------- */
 @media(max-width:1379px){
   :root{--panelw:360px}
-  #shelfGrid{grid-template-columns:repeat(auto-fit,minmax(98px,1fr));font-size:14px}
+  #shelfGrid{font-size:14px} #loopHint{display:none}
   .sh-i,.sh-g{padding-left:4px;padding-right:4px}
 }
-@media(max-width:1379px){ #top .lbl.opt,#coffeeBtn .lbl{display:none} }
+@media(max-width:1379px){ #top .lbl.opt{display:none} }
 @media(max-height:850px) and (min-width:900px){
-  :root{--landh:188px;--hillh:48px;--row:24px}
+  :root{--landh:188px;--hillh:48px;--row:24px;--dockh:218px}
   .f-top{padding-top:8px} .f-name{margin-top:8px}
   .sp-name span{font-size:25px} .bus.empty .sp-name span{font-size:21px}
-  #shelf{padding:12px var(--gut) 10px} .sh-top{padding-bottom:6px}
-  #playPage{gap:10px;padding-bottom:12px}
+  #dock{padding:4px var(--gut) 10px} .dk-top{min-height:42px}
+  #padsPage{gap:9px;padding:12px 16px} #looper{padding-top:9px} #loopGrid{grid-auto-rows:40px}
+  .foot>*,.foot .bar{height:42px} .pi{height:42px}
 }
-@media(pointer:coarse) and (min-width:900px){ :root{--row:34px} }
+@media(pointer:coarse) and (min-width:900px){ :root{--row:34px;--dockh:290px} }
 
 /* ---------- too narrow for both sides: one at a time ---------- */
 @media(max-width:1279px){
   :root{--panelw:0px}
-  #app{min-height:820px}
-  #app[data-page=fx] #playPage,#app[data-page=play] #fxPage{display:none}
-  #playPage{flex:1 1 0}
+  #app{min-height:820px} #app[data-page=play]{min-height:650px}
+  #linkTxt,#bpmSub{display:none}
+  #wins{margin-left:0}
+  #app[data-page=fx] #stage{grid-template:"buses" minmax(0,1fr) "dock" auto / minmax(0,1fr)}
+  #app[data-page=fx] #padsPage,#app[data-page=fx] #wins,#app[data-page=play] #buses,#app[data-page=play] #route{display:none}
+  #app[data-page=fx] .dk-t{display:block}
+  /* playing: open windows sit beside the pads, and with none open the pads
+     take the whole width */
+  #app[data-page=play] #stage{grid-template:"dock pads" minmax(0,1fr) / minmax(0,1fr) 420px;background:var(--panel)}
+  #app[data-page=play] #dock{padding:6px 0 16px 16px;color:#fff}
+  #app[data-page=play] #wins button[aria-pressed=true]{background:#fff;color:var(--ink)}
+  #app[data-page=play] .win{height:100%;padding:0}
+  #app[data-page=play].nodock #stage{grid-template:"dock" max-content "pads" minmax(0,1fr) / minmax(0,1fr)}
+  #app[data-page=play].nodock #dock{padding-bottom:0} #app[data-page=play].nodock #dockBody{display:none}
+  #app[data-page=play].nodock #padsPage{padding-top:6px}
   #pages{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:sticky;bottom:0;z-index:6;background:var(--paper)}
   #pages button{height:60px;text-align:center;font:800 18px/1 var(--display)}
   #pages button[aria-pressed=true]{background:var(--c);color:var(--ink)}
@@ -349,15 +426,22 @@ html[data-dim] .sheet{--sbg:#1E1B19;--stx:var(--c);--rbg:#2E2A27;--rtx:#F1EFEB;-
 /* ---------- phone and portrait tablet: the bands stack ---------- */
 @media(max-width:899px){
   :root{--gut:16px;--landh:330px;--hillh:7px;--row:44px}
-  #app{min-height:0}
+  #app,#app[data-page=play]{min-height:0}
   #top{flex-wrap:wrap}
-  #top h1{padding:0 12px 0 16px} #top h1 span,#top .lbl,#coffeeBtn{display:none!important}
+  #top h1{padding:0 12px 0 16px} #top h1 span,#top .lbl{display:none!important}
   .tb{padding:0 11px} #linkBtn{padding:0 10px 0 0} #tapBtn{padding:0 4px}
-  #scenes{order:9;flex:1 0 100%;height:52px;padding:0 4px}
+  #stopMotion{display:none} #scenes{order:9;flex:1 1 0;min-width:calc(100% - 136px);height:52px;padding:0 4px} #coffeeBtn{order:10;flex:none;padding:0 12px;margin:0 16px 0 4px} #coffeeBtn .lbl{display:block!important}
   #panicBtn{flex:0 0 64px;margin-left:auto}
   @media(max-width:380px){ #bpmBig{font-size:22px} .tb{padding:0 8px} #top h1{padding-right:8px;font-size:18px} }
-  #stage{overflow-y:auto;display:block}
-  #playPage{min-height:100%;padding-bottom:12px}
+  #stage{overflow-y:auto}
+  #app[data-page=fx] #stage{display:block}
+  #dock{padding:14px var(--gut) 16px}
+  #app[data-page=fx] .dk-top{flex-wrap:wrap;padding-bottom:8px}
+  #app[data-page=play] #stage,#app[data-page=play].nodock #stage{grid-template:"dock" max-content "pads" minmax(max-content,1fr) / minmax(0,1fr)}
+  #app[data-page=play] #dock{padding:4px 12px 0}
+  #wins button{padding:0 12px}
+  #app[data-page=play] .win{height:236px}
+  #app[data-page=play] #padsPage{padding:8px 12px 12px;gap:10px}
   #buses{flex-direction:column}
   .bus{flex:none;height:52px;background:var(--sky);transition:none}
   .bus:not(.open){--landh:0px}
@@ -378,7 +462,6 @@ html[data-dim] .sheet{--sbg:#1E1B19;--stx:var(--c);--rbg:#2E2A27;--rtx:#F1EFEB;-
   .mv-mid{grid-template-columns:minmax(0,1fr)} .mv-why{white-space:normal;max-height:38px}
   #shelfGrid{grid-template-columns:repeat(2,minmax(0,1fr));font-size:15px}
   .sh-i,.sh-g{padding-left:8px;padding-right:8px}
-  .coffee-foot{display:flex;align-items:center;gap:10px;height:52px;margin-top:12px;font-weight:600}
   .s-cols{display:block;overflow-y:auto} .s-col{overflow:visible}
   .sheet{position:fixed;inset:116px 0 60px 0}
   #toast{left:16px;right:16px;max-width:none}
@@ -399,61 +482,59 @@ html[data-dim] .sheet{--sbg:#1E1B19;--stx:var(--c);--rbg:#2E2A27;--rtx:#F1EFEB;-
     <div id="sceneChips" class="quiet"></div>
     <button id="sceneAdd" type="button" aria-label="Save this setup as a scene" title="Save this setup as a scene"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14" stroke="currentColor" stroke-width="2.5"/></svg></button>
   </div>
-  <a id="coffeeBtn" class="tb" style="text-decoration:none" href="https://buymeacoffee.com/fxcircus" target="_blank" rel="noopener noreferrer" aria-label="Support this project: buy me a coffee" title="Buy me a coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M17 8h1a3 3 0 0 1 0 6h-1M4 8h13v11H4zM7 2v3M11 2v3M15 2v3"/></svg><span class="lbl opt">Support</span></a>
-  <button id="findBtn" class="tb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Find anything" title="Find anything (press /)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M11.5 11.5L16 16" stroke="currentColor" stroke-width="2.5"/></svg><span class="lbl opt">Find anything</span></button>
+  <a id="coffeeBtn" class="tb" href="https://buymeacoffee.com/fxcircus" target="_blank" rel="noopener noreferrer" title="Buy me a coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M17 8h1a3 3 0 0 1 0 6h-1M4 8h13v11H4zM7 2v3M11 2v3M15 2v3"/></svg><span class="lbl">Donate</span></a>
+  <button id="findBtn" class="tb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Find anything" title="Find anything (press /)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M11.5 11.5L16 16" stroke="currentColor" stroke-width="2.5"/></svg><span class="lbl opt">Find</span></button>
   <button id="dimBtn" class="tb" type="button" aria-pressed="false" title="Dim the page for a dark room"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M9 2a7 7 0 0 1 0 14z" fill="currentColor"/></svg><span class="lbl opt" id="dimTxt">Dim</span></button>
+  <button id="stopMotion" class="tb" type="button" hidden></button>
   <button id="panicBtn" type="button" aria-label="Stop all"><i></i><span class="lbl">Stop all</span></button>
 </header>
 
-<div id="stage" class="quiet">
-  <main id="fxPage">
-    <div id="buses"></div>
-    <section id="shelf" aria-label="Effects">
-      <div class="sh-top">
-        <div class="sh-l"><h3 id="shelfTitle"></h3><button id="stopMotion" class="txt" type="button" hidden></button></div>
-        <p id="route"></p>
-      </div>
-      <div id="shelfGrid"></div>
-      <a class="coffee-foot" href="https://buymeacoffee.com/fxcircus" target="_blank" rel="noopener noreferrer">Support this project</a>
-    </section>
-  </main>
+<main id="stage" class="quiet">
+  <div id="buses"></div>
 
-  <aside id="playPage" aria-label="Play">
-    <div id="tabs" role="tablist" aria-label="What this side does"></div>
+  <div id="dock">
+    <div class="dk-top">
+      <h3 class="dk-t" id="shelfTitle"></h3>
+      <div id="wins" role="group" aria-label="Windows. Open several side by side"></div>
+      <p id="route"></p>
+    </div>
+    <div id="dockBody">
+      <section class="win" id="w-fx" aria-label="Effects"><div id="shelfGrid"></div></section>
 
-    <section class="surf" id="s-pads" role="tabpanel" aria-label="Pads">
-      <div class="banks" id="padBanks" role="group" aria-label="Pad bank"></div>
-      <div class="g16" id="padGrid"></div>
-      <div class="foot" id="padFoot"></div>
-    </section>
+      <section class="win" id="w-keys" aria-label="Keys" hidden><div class="win-in">
+        <div class="wt" id="chromaTop"><div class="steps">On the SP: a pad, then <span class="kc">SHIFT</span> <span class="kc">PAD 4</span></div></div>
+        <div class="octs" id="chromaPads"></div>
+      </div></section>
 
-    <section class="surf" id="s-keys" role="tabpanel" aria-label="Keys" hidden>
-      <div class="steps">On the SP: hit a pad, then <span class="kc">SHIFT</span> <span class="kc">PAD 4</span></div>
-      <div class="octs" id="chromaPads"></div>
-      <div class="foot one" id="chromaFoot"></div>
-    </section>
+      <section class="win" id="w-voice" aria-label="Voice" hidden><div class="win-in">
+        <div class="wt" id="vocTop"><div class="steps" id="vocSteps"></div></div>
+        <div class="octs" id="vocKbd"></div>
+      </div></section>
 
-    <section class="surf" id="s-voice" role="tabpanel" aria-label="Voice" hidden>
-      <div class="steps" id="vocSteps"></div>
-      <div class="octs" id="vocKbd"></div>
-      <div class="foot two" id="vocFoot"></div>
-    </section>
+      <section class="win" id="w-patterns" aria-label="Patterns" hidden><div class="win-in">
+        <div class="wt"><div class="banks" id="patBanks" role="group" aria-label="Pattern bank"></div></div>
+        <div class="g16" id="patGrid"></div>
+      </div></section>
 
-    <section class="surf" id="s-patterns" role="tabpanel" aria-label="Patterns" hidden>
-      <div class="banks" id="patBanks" role="group" aria-label="Pattern bank"></div>
-      <div class="g16" id="patGrid"></div>
-    </section>
+      <section class="win" id="w-dj" aria-label="DJ" hidden><div class="win-in">
+        <div class="wt"><div class="steps">On the SP: press <span class="kc">BANK D/I</span> <span class="kc">BANK E/J</span> together</div></div>
+        <div id="djBody"><div id="djDecks"></div><div class="xf"><div class="xf-l" aria-hidden="true"><span>Deck 1</span><span>Crossfade</span><span>Deck 2</span></div><div id="xfade"><i></i></div></div></div>
+      </div></section>
+    </div>
+  </div>
 
-    <section class="surf" id="s-looper" role="tabpanel" aria-label="Looper" hidden>
-      <div class="steps">Works while the SP is in Looper mode</div>
+  <aside id="padsPage" aria-label="Pads">
+    <div class="banks" id="padBanks" role="group" aria-label="Pad bank"></div>
+    <div class="g16" id="padGrid"></div>
+    <div class="foot" id="padFoot"></div>
+    <div id="labelTray">
+      <div class="lt-top"><input id="labelName" type="text" maxlength="24" autocomplete="off" spellcheck="false"><button id="labelDone" type="button">Done</button></div>
+      <div id="iconGrid" role="group" aria-label="Icon"></div>
+      <div class="lt-say" id="labelSay" role="status"></div>
+    </div>
+    <section id="looper" aria-label="Looper">
+      <div class="lp-top"><button id="loopToggle" type="button" aria-expanded="true" aria-controls="loopGrid"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4l5 6 5-6" stroke="currentColor" stroke-width="3" fill="none"/></svg><b>Looper</b><small id="loopHint">needs Looper mode</small></button><div id="loopFoot"></div></div>
       <div id="loopGrid"><button id="recBtn" type="button" aria-pressed="false"><i></i><span>Record</span></button></div>
-      <div class="foot one" id="loopFoot"></div>
-    </section>
-
-    <section class="surf" id="s-dj" role="tabpanel" aria-label="DJ" hidden>
-      <div class="steps">On the SP: press <span class="kc">BANK D/I</span> <span class="kc">BANK E/J</span> together</div>
-      <div id="djDecks"></div>
-      <div><div class="xf-l" aria-hidden="true"><span>Deck 1</span><span>Crossfade</span><span>Deck 2</span></div><div id="xfade"><i></i></div></div>
     </section>
   </aside>
 
@@ -509,7 +590,7 @@ html[data-dim] .sheet{--sbg:#1E1B19;--stx:var(--c);--rbg:#2E2A27;--rtx:#F1EFEB;-
       </div>
     </div>
   </section>
-</div>
+</main>
 
 <nav id="pages" aria-label="Screens"><button type="button" data-p="fx" aria-pressed="true">Effects</button><button type="button" data-p="play" aria-pressed="false">Play</button></nav>
 <div id="toast" role="status" hidden></div>
@@ -1364,13 +1445,14 @@ const groupName = id => { const g = HZ.groups.find(x=>x.id === id); return g ? g
 const groupOf = n => (HZ.effects[n] && HZ.effects[n].group) || 'other';
 function paintShelf(){
   const bus = busByCh[openCh]; if(!bus || !bus.root) return;
-  $('shelfTitle').textContent = 'Put on ' + bus.label;
+  $('shelfTitle').textContent = 'Put on ' + bus.label; $('w-fx').setAttribute('aria-label', 'Effects for ' + bus.label);
   const by = {}; codesOf(bus.table).forEach(([code,n])=> (by[groupOf(n)] = by[groupOf(n)] || []).push({code,n}));
   const rank = Object.keys(HZ.effects);
   Object.values(by).forEach(l=> l.sort((a,b)=> rank.indexOf(a.n) - rank.indexOf(b.n)));
   const placed = new Set(), cols = HZ.columns.map(c=> c.filter(g=>by[g]).map(g=>{ placed.add(g); return g; }));
   cols.push(Object.keys(by).filter(g=>!placed.has(g)));
   const grid = $('shelfGrid'); grid.innerHTML = '';
+  grid.style.setProperty('--cols', cols.filter(c=>c.length).length);
   cols.filter(c=>c.length).forEach(c=>{
     const col = div('sh-col');
     c.forEach(g=>{
@@ -1583,7 +1665,7 @@ function paintMoveButtons(bus){
 function paintMoves(){
   BUSES.forEach(b=>{ if(b.root){ paintMoveButtons(b); b.paintLive(); } });
   const n = Object.keys(modLanes).length, s = $('stopMotion');
-  s.hidden = !n; s.textContent = 'Stop ' + (n === 1 ? 'the move' : 'all '+n+' moves');
+  s.hidden = !n; s.textContent = 'Stop ' + (n === 1 ? '1 move' : n+' moves');
   s.title = Object.values(modLanes).map(L=> busByCh[L.ch].label+' '+busByCh[L.ch].nameOf(L.i)).join(', ')+'. Puts every fader back where you set it.';
 }
 $('stopMotion').addEventListener('click', ()=> clearAllMotion());
@@ -1685,10 +1767,10 @@ if(ROUTING && Array.isArray(ROUTING.params)){
     links[key] = ()=>{ b.textContent = words(); }; return b;
   };
   const cycle = key => ()=>{ const o = spec[key].options; return o[(o.indexOf(st[key])+1) % o.length]; };
-  host.append('Input goes ', link('inputBus', ()=> /dry/i.test(st.inputBus) ? 'straight out' : 'into '+st.inputBus.replace('BUS','Bus'), cycle('inputBus')),
-    '. Bus 1 runs ', link('bus12', ()=> serial() ? 'into' : 'beside', cycle('bus12')), ' Bus 2. Bus 3 and 4 are ',
+  host.append('Input ', link('inputBus', ()=> /dry/i.test(st.inputBus) ? 'straight out' : 'into '+st.inputBus.replace('BUS','Bus'), cycle('inputBus')),
+    '. Bus 1 ', link('bus12', ()=> serial() ? 'into' : 'beside', cycle('bus12')), ' Bus 2. Bus 3 and 4 ',
     link('favorite', ()=> bypassed() ? 'bypassed' : 'on', ()=>{ if(bypassed()) return lastFav; lastFav = st.favorite; return spec.favorite.options.find(o=>/bypass/i.test(o)); }),
-    '. Dry joins ', link('dryRouting', ()=> st.dryRouting.replace('BUS','Bus'), cycle('dryRouting')), '.');
+    '. Dry ', link('dryRouting', ()=> st.dryRouting.replace('BUS','Bus'), cycle('dryRouting')), '.');
   host.title = 'Tell the app how your SP is set up. These live on the unit (EFX SETTING); nothing here is sent.';
   function apply(){
     Object.values(links).forEach(f=>f());
@@ -1708,31 +1790,89 @@ if(ROUTING && Array.isArray(ROUTING.params)){
 /* build the five bands */
 SCREEN_ORDER.forEach(ch=>{ const b = busByCh[ch]; buildBus(b); busesEl.appendChild(b.root); });
 
-/* ==========================================================================
-   THE PLAYING SIDE
-   ========================================================================== */
-const SURFACES = [
-  ['pads','Pads', PADS.midi_mode_A.notes],
-  ['keys','Keys', 'Plays the last pad you hit as notes. '+PADS.chromatic.notes],
-  ['voice','Voice', 'Plays the vocoder on ch'+VOC_CH+'.'],
-  ['patterns','Patterns', PADS.pattern_launch.message+'. '+PADS.pattern_launch.mapping],
-  ['looper','Looper', LOOP.description],
-  ['dj','DJ', MAP.dj_mode.warning],
+/* ---------- pad icons ----------
+   Solid silhouettes on a 48 grid, drawn to be told apart at 30px from arm's
+   length. `w` lists the words in a pad's name that pick the icon by itself, so
+   naming a pad "Kick 2" is enough; longer matches are listed first. Paint is
+   currentColor; class "h" punches a hole in the pad's own colour. */
+const PAD_ICONS = [
+  ['kick','Kick','kick|bd|bass ?drum|808 ?kick','<circle cx="24" cy="22" r="16.500" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="24" cy="22" r="6"/><path d="M11 31L4 44M37 31l7 13" stroke="currentColor" stroke-width="4.500"/>'],
+  ['snare','Snare','snare|sd|snr','<path d="M5 22h38v5H5zM8 29h32v9H8zM5 40h38v5H5z"/><path d="M6 5l22 14M42 5L20 19" stroke="currentColor" stroke-width="4"/>'],
+  ['rim','Rim','rim ?shot|rim|side ?stick|stick|click','<path d="M7 25h34v5H7zM10 32h28v6H10zM7 40h34v5H7z"/><path d="M2 21L46 12" stroke="currentColor" stroke-width="4.500"/><circle cx="4.500" cy="20.500" r="3.500"/>'],
+  ['clap','Clap','clap|snap|hand','<path d="M15 21V9a2.700 2.700 0 0 1 5.400 0v10h1V5.500a2.700 2.700 0 0 1 5.400 0V19h1V7.500a2.700 2.700 0 0 1 5.400 0V21h1v-8a2.600 2.600 0 0 1 5.200 0v18c0 9-5 14-12.500 14-6 0-9.500-2.500-12.500-8L7.500 26.500c-1.800-3.400 2.300-5.800 4.600-3L15 27z"/>'],
+  ['hat','Closed hat','closed ?hat|hi-? ?hat|hihat|hats?|hh|ch','<path d="M4 20c6-5 13-7 20-7s14 2 20 7zM4 22.500h40c-6 5-13 7-20 7s-14-2-20-7z"/><path d="M24 6v39M14 45h20" stroke="currentColor" stroke-width="3.500"/>'],
+  ['ohat','Open hat','open ?hats?|open ?hh|oh','<path d="M4 16c6-5 13-7 20-7s14 2 20 7zM4 27h40c-6 5-13 7-20 7s-14-2-20-7z"/><path d="M24 3v42M14 45h20" stroke="currentColor" stroke-width="3.500"/>'],
+  ['cymbal','Cymbal','cymbal|crash|ride|splash|china|gong','<g transform="rotate(-16 24 17)"><path d="M1 19c7-4 14-5 18-5 1-4 9-4 10 0 4 0 11 1 18 5-7 3-15 4-23 4S8 22 1 19z"/></g><path d="M25 22v18M25 38L13 46M25 38l12 8" stroke="currentColor" stroke-width="3.500"/>'],
+  ['tom','Tom','toms?|floor','<ellipse cx="24" cy="12" rx="17" ry="6.500"/><path d="M7 16.500c4 4 10 5.500 17 5.500s13-1.500 17-5.500V34c-3 4-9 6-17 6S10 38 7 34z"/><path d="M8 34v12M40 34v12M24 38v8" stroke="currentColor" stroke-width="3.500"/>'],
+  ['shaker','Shaker','shakers?|maracas?|cabasa|tamb\\w*','<g transform="rotate(38 24 24)"><ellipse cx="24" cy="13" rx="10.500" ry="12.500"/><path d="M21.500 27h5l1.500 20h-8z"/></g><path d="M6 12l4 3M4 20l5 1M13 5l2 4" stroke="currentColor" stroke-width="3"/>'],
+  ['conga','Percussion','perc\\w*|conga|bongos?|djembe|tabla|block','<path d="M4 9h18v4H4zM5 15h16c1.500 9 .5 20-2.500 29h-11C4.500 35 3.500 24 5 15zM26 15h18v4H26zM27 21h16c1.300 7 .5 16-2.300 23h-11.400C26.500 37 25.700 28 27 21z"/>'],
+  ['cowbell','Cowbell','cow ?bell|bells?|triangle|agogo','<path d="M16 12h16l9 30H7zM19 4h10v6H19z"/><path class="h" d="M12 34.500h24l.9 3.500H11.100z"/>'],
+  ['bass','Bass','synth ?bass|sub ?bass|bass\\w*|sub|808','<path d="M10 17C10 9 16 4.500 23 4.500c8 0 13 5.500 13 14C36 31 25 40 9 45c10-7 17.500-15 17.500-26C26.500 12.500 24 9.500 20.500 9.500c-3 0-5 1.500-5.500 3.500a5.200 5.200 0 1 1-5 4z"/><circle cx="42.500" cy="13" r="3.500"/><circle cx="42.500" cy="25" r="3.500"/>'],
+  ['synth','Synth','synths?|lead|pads?(?! ?\\d)|arp\\w*|poly|moog|juno|saw','<path d="M3 9h42v30H3z"/><g class="h"><circle cx="10" cy="15.500" r="3"/><circle cx="19" cy="15.500" r="3"/><path d="M27 13h14v5H27zM7 22.500h7.500V35H7zM16 22.500h7.500V35H16zM25 22.500h7.500V35H25zM34 22.500h7V35h-7z"/></g><path d="M12.500 22h5v7h-5zM30.500 22h5v7h-5z"/>'],
+  ['piano','Piano','piano|keys?|rhodes|organ|wurli\\w*|epiano|e-?p|clav\\w*','<path d="M5 6h38v36H5z"/><g class="h"><path d="M9 10h8.700v28H9zM19.700 10h8.600v28h-8.600zM30.300 10H39v28h-8.700z"/></g><path d="M14.200 9h8.500v17h-8.500zM25.300 9h8.500v17h-8.500z"/>'],
+  ['guitar','Guitar','guitars?|gtr|gt|banjo|ukulele|sitar','<g transform="rotate(42 24 24)"><path d="M21.700 0h4.600v24h-4.600zM20 -6h8v8h-8z"/><path d="M24 22c3-3 9-1.500 9 3.500 0 3-2.500 4-2.500 6.500 0 3 5.500 4 5.500 10.500C36 49 31 53 24 53s-12-4-12-10.500C12 36 17.500 35 17.500 32c0-2.500-2.500-3.500-2.500-6.500 0-5 6-6.500 9-3.500z"/><circle class="h" cx="24" cy="36" r="4"/><path class="h" d="M18.500 45h11v2.500h-11z"/></g>'],
+  ['strings','Strings','strings?|violins?|cello|viola|orch\\w*|harp','<g transform="rotate(20 21 26)"><path d="M19.300 0h3.400v20h-3.400z"/><path d="M21 15c6 0 9 3 9 7 0 2.500-3 3-3 5.500S31 31 31 37c0 6-4.500 9.500-10 9.500S11 43 11 37c0-6 4-7 4-9.500S12 24.500 12 22c0-4 3-7 9-7z"/><path class="h" d="M16.500 27.500h2v7h-2zM23.500 27.500h2v7h-2z"/></g><path d="M43 4L34 46" stroke="currentColor" stroke-width="3"/>'],
+  ['horn','Horn','horns?|brass|trumpet|trombone|sax\\w*|flute|stab','<path d="M46 8v24c-5-5-10-8-17-8.500H3v-5h26C36 17 41 13 46 8z"/><path d="M10 24h20v4a7 7 0 0 1-7 7h-6a7 7 0 0 1-7-7z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M13 9v12M20 9v12M27 9v12" stroke="currentColor" stroke-width="4"/>'],
+  ['vocal','Vocal','vocals?|vox|voice|sing\\w*|choir|acapella|rap|talk|shout|chant|ooh|aah','<rect x="15.500" y="2" width="17" height="26" rx="8.500"/><path d="M9 20c0 9 6 14.500 15 14.500S39 29 39 20" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 34v9M14 44.500h20" stroke="currentColor" stroke-width="4"/>'],
+  ['note','Melody','melod\\w*|chords?|riff|hook|note|music|theme','<ellipse cx="12" cy="38" rx="8" ry="6.500"/><ellipse cx="35" cy="33" rx="8" ry="6.500"/><path d="M15.500 10L43 4v9L20 18v20h-4.500zM38.500 10H43v23h-4.500z"/>'],
+  ['loop','Break or loop','loops?|breaks?|brk|amen|groove|beat|drums?','<path d="M7 27V21a9 9 0 0 1 9-9h17" fill="none" stroke="currentColor" stroke-width="5.500"/><path d="M31 2l13 10-13 10z"/><path d="M41 21v6a9 9 0 0 1-9 9H15" fill="none" stroke="currentColor" stroke-width="5.500"/><path d="M17 26L4 36l13 10z"/>'],
+  ['vinyl','Vinyl or sample','vinyl|record|sample|chop\\w*|scratch|crackle|dust|flip|soul|jazz','<circle cx="24" cy="24" r="21"/><g class="h"><circle cx="24" cy="24" r="8"/><path d="M24 7.500A16.500 16.500 0 0 1 40.500 24h-3A13.500 13.500 0 0 0 24 10.500zM24 40.500A16.500 16.500 0 0 1 7.500 24h3A13.500 13.500 0 0 0 24 37.500z"/></g><circle cx="24" cy="24" r="2.800"/>'],
+  ['fx','Effect or riser','fx|sfx|efx|risers?|sweep|impact|hit|zap|laser|siren|air ?horn|whoosh|boom|gun','<path d="M29 1L8 27h13l-4 20 23-28H26z"/>'],
+  ['rain','Texture','rain|texture|noise|ambien\\w*|atmos\\w*|foley|wind|water|birds?|drone|hiss|field','<path d="M13 30a9.500 9.500 0 0 1-.5-19A12.500 12.500 0 0 1 36 13a8.700 8.700 0 0 1-1 17z"/><path d="M14 34l-4 10M25 34l-4 10M36 34l-4 10" stroke="currentColor" stroke-width="4"/>'],
 ];
-let surface = 'pads';
-const tabEls = {};
-SURFACES.forEach(([id,label,tip])=>{
-  const b = btn(null,label); b.setAttribute('role','tab'); b.setAttribute('aria-controls','s-'+id); b.title = tip;
-  b.addEventListener('click', ()=> showSurface(id));
-  tabEls[id] = b; $('tabs').appendChild(b);
+
+/* ==========================================================================
+   WINDOWS
+   The pads never move. Everything else that used to share a tab bar with them
+   opens in the dock instead, and tiles: as many of the windows you asked for as
+   fit at a playable width, newest first. The rest are remembered, so closing
+   one brings back what it pushed out. */
+const WINS = [
+  ['fx','Effects', 'Every effect the open bus can hold', 850, 9],
+  ['keys','Keys', 'Plays the last pad you hit as notes. '+PADS.chromatic.notes, 400, 5],
+  ['voice','Voice', 'Plays the vocoder on ch'+VOC_CH+'.', 430, 6],
+  ['patterns','Patterns', PADS.pattern_launch.message+'. '+PADS.pattern_launch.mapping, 380, 5],
+  ['dj','DJ', MAP.dj_mode.warning, 340, 4],
+];                                        // id, label, tooltip, least useful width, share of the space
+const winById = {}; WINS.forEach(w=> winById[w[0]] = w);
+const pagedMQ = matchMedia('(max-width:1279px)');
+let wins = ['fx'], showing = [];
+const winBtns = {};
+WINS.forEach(([id,label,tip])=>{
+  const b = btn(null,label); b.title = tip; b.setAttribute('aria-controls','w-'+id);
+  b.addEventListener('click', ()=> toggleWin(id)); winBtns[id] = b; $('wins').appendChild(b);
 });
-function showSurface(id){
-  if(!tabEls[id]) id = 'pads';
-  surface = id;
-  SURFACES.forEach(([s])=>{ $('s-'+s).hidden = s !== id; tabEls[s].setAttribute('aria-selected', String(s === id)); });
-  saveUI();
+function layoutWins(){
+  const app = $('app'), paged = pagedMQ.matches, play = app.dataset.page === 'play', GAP = 6;
+  let want = !paged ? wins : play ? wins.filter(w=> w !== 'fx') : ['fx'];
+  if(!want.length && !paged) want = ['fx'];
+  const side = !paged ? (innerWidth < 1380 ? 360 : 440)+48 : narrowMQ.matches ? 24 : play ? 420+16 : 48;
+  let room = $('stage').clientWidth - side;
+  showing = [];
+  for(let i = want.length-1; i >= 0; i--){
+    const need = winById[want[i]][3];
+    if(showing.length && need > room) continue;
+    showing.unshift(want[i]); room -= need+GAP;
+  }
+  WINS.forEach(([id,,,,grow])=>{
+    const on = showing.includes(id), w = $('w-'+id);
+    w.hidden = !on; w.style.flex = grow+' 1 0';
+    press(winBtns[id], on); winBtns[id].hidden = paged && id === 'fx';
+  });
+  app.classList.toggle('nodock', paged && play && !showing.length);
+}
+function toggleWin(id, open){
+  const on = showing.includes(id);
+  if(on && !open){
+    if(showing.length === 1 && wins.length === 1 && !pagedMQ.matches) return;     // the last one stays
+    wins = wins.filter(w=> w !== id);
+  }else if(!on) wins = wins.filter(w=> w !== id).concat(id);
+  layoutWins(); saveUI();
 }
 
+/* ==========================================================================
+   THE PADS SIDE
+   ========================================================================== */
 function pressable(node, getCh, note, getVel, veto){
   let downCh = null;
   node.addEventListener('pointerdown', e=>{ if(e.button || (veto && veto(e))) return; e.preventDefault(); downCh = getCh(); node.classList.add('active-key'); sendOn(downCh, note, getVel()); });
@@ -1771,39 +1911,81 @@ function setPadName(bank, pad, name){
   if(!Object.keys(padNames[bk]).length) delete padNames[bk];
   lsSet(PADNAMES_KEY, JSON.stringify(padNames));
 }
+/* An icon is either picked by hand (including 'none') or read from the name, so
+   "Kick 2" gets a kick without anyone choosing it. Only hand picks are saved. */
+const PADICONS_KEY = 'sp404_padicons';
+let padIcons = lsJSON(PADICONS_KEY) || {};
+const ICONS = {}; PAD_ICONS.forEach(([id,label,w,svg])=> ICONS[id] = { label, svg, re:new RegExp('(^|[^a-z])('+w+')(?![a-z])','i') });
+const iconSVG = id => '<svg viewBox="-2 -4 52 56" aria-hidden="true">'+ICONS[id].svg+'</svg>';
+function guessIcon(name){
+  let best = null, len = 0;
+  for(const id in ICONS){ const m = name.match(ICONS[id].re); if(m && m[2].length > len){ len = m[2].length; best = id; } }
+  return best;
+}
+const pickedIcon = (bank, pad)=> (padIcons[String(bank)] || {})[String(pad)] || null;
+function padIconOf(bank, pad){ const p = pickedIcon(bank, pad); return p === 'none' ? null : ICONS[p] ? p : guessIcon(padNameOf(bank, pad)); }
+function setPadIcon(bank, pad, id){
+  const bk = String(bank), pk = String(pad);
+  if(!padIcons[bk]) padIcons[bk] = {};
+  if(id) padIcons[bk][pk] = id; else delete padIcons[bk][pk];
+  if(!Object.keys(padIcons[bk]).length) delete padIcons[bk];
+  lsSet(PADICONS_KEY, JSON.stringify(padIcons));
+}
 function renderPadNames(){
   for(let pad=1; pad<=16; pad++){ const h = padEls[pad]; if(!h) continue;
-    const n = padNameOf(padBank, pad);
+    const n = padNameOf(padBank, pad), ic = padIconOf(padBank, pad), slot = h.querySelector('.ic');
     h.querySelector('.nm').textContent = n;
-    h.setAttribute('aria-label', 'Pad '+BANK_LETTERS[padBank-1]+pad+(n?', '+n:'')); }
+    if(slot.dataset.ic !== (ic||'')){ slot.dataset.ic = ic||''; slot.innerHTML = ic ? iconSVG(ic) : ''; }
+    h.classList.toggle('sel', naming && pad === labelPad);
+    h.setAttribute('aria-label', 'Pad '+BANK_LETTERS[padBank-1]+pad+(n ? ', '+n : ic ? ', '+ICONS[ic].label : '')); }
+  if(naming) paintTray();
 }
-function editPadName(pad){
-  const host = padEls[pad]; if(host.querySelector('input')) return;
-  const bank = padBank, input = el('input');         // the bank as it was when editing began
-  input.type = 'text'; input.maxLength = 24; input.value = padNameOf(bank, pad); input.setAttribute('aria-label','Name for pad '+pad);
-  let open = true;
-  const done = commit=>{ if(!open) return; open = false; if(commit) setPadName(bank, pad, input.value); input.remove(); renderPadNames(); };
-  input.addEventListener('keydown', e=>{
-    e.stopPropagation();
-    if(e.key === 'Escape'){ done(false); return; }
-    if(e.key === 'Enter' || e.key === 'Tab'){ e.preventDefault(); done(true);
-      const nx = pad + (e.shiftKey ? -1 : 1); if(padEls[nx]) editPadName(nx); }     // straight on to the next pad
+/* ---- labelling ---- pads pick instead of play while the tray is open */
+let labelPad = 1;
+const iconBtns = {};
+[['none','No icon']].concat(PAD_ICONS).forEach(([id,label])=>{
+  const b = btn('pi'); b.title = label; b.setAttribute('aria-label', label);
+  b.innerHTML = id === 'none' ? svgPath('M9 21L21 9M27 15A12 12 0 1 1 3 15a12 12 0 0 1 24 0z',30,30,3) : iconSVG(id);
+  if(id === 'none') b.firstChild.style.fill = 'none';
+  b.addEventListener('click', ()=>{
+    /* pressing the picked one again hands it back to the name */
+    setPadIcon(padBank, labelPad, pickedIcon(padBank, labelPad) === id ? null : id); renderPadNames();
   });
-  input.addEventListener('keyup', e=> e.stopPropagation());
-  input.addEventListener('blur', ()=> done(true));
-  ['pointerdown','click'].forEach(t=> input.addEventListener(t, e=> e.stopPropagation()));
-  host.appendChild(input); input.focus(); input.select();
+  iconBtns[id] = b; $('iconGrid').appendChild(b);
+});
+function paintTray(){
+  const f = $('labelName'), tag = BANK_LETTERS[padBank-1]+labelPad, n = padNameOf(padBank, labelPad), ic = padIconOf(padBank, labelPad), pick = pickedIcon(padBank, labelPad);
+  if(f.value.trim() !== n) f.value = n;
+  f.placeholder = 'Name pad '+tag; f.setAttribute('aria-label','Name for pad '+tag);
+  for(const id in iconBtns) press(iconBtns[id], id === (ic || (pick === 'none' ? 'none' : '')));
+  $('labelSay').textContent = 'Pad '+tag+': '+(ic ? ICONS[ic].label+(pick ? '' : ', from its name') : pick === 'none' ? 'no icon' : 'type a name or pick an icon');
 }
+function selectPad(pad){
+  labelPad = clamp(pad,1,16); renderPadNames();
+  /* not on touch: focusing would throw the on-screen keyboard over the icons */
+  if(matchMedia('(pointer:fine)').matches){ $('labelName').focus({preventScroll:true}); $('labelName').select(); }
+}
+function setLabelling(on){
+  naming = !!on;
+  $('padsPage').classList.toggle('labelling', naming); $('padGrid').classList.toggle('pads-label', naming);
+  if(naming) selectPad(labelPad); else{ renderPadNames(); nameBtn.focus({preventScroll:true}); }
+}
+$('labelName').addEventListener('input', ()=>{ setPadName(padBank, labelPad, $('labelName').value); renderPadNames(); });
+$('labelName').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){ e.preventDefault(); selectPad(e.shiftKey ? labelPad-1 : labelPad % 16 + 1); }     // straight on to the next pad
+  else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); setLabelling(false); }
+});
+$('labelDone').addEventListener('click', ()=> setLabelling(false));
 for(let pad=1; pad<=16; pad++){
   const note = padToNote[pad], p = btn('pad');
   p.title = 'Pad '+pad+' ('+noteName(note)+', note '+note+')';
-  p.append(span('num', String(pad)), span('nm'));
-  pressable(p, ()=>padBank, note, padVel.get, e=>{ if(!naming) return false; e.preventDefault(); editPadName(pad); return true; });
+  p.append(span('num', String(pad)), span('ic'), span('nm'));
+  pressable(p, ()=>padBank, note, padVel.get, e=>{ if(!naming) return false; e.preventDefault(); selectPad(pad); return true; });
   padEls[pad] = p; $('padGrid').appendChild(p);
 }
-const nameBtn = btn('fb','Name pads'); press(nameBtn,false);
-nameBtn.title = 'Tap pads to name them. The SP can’t tell the app what’s loaded, so this is you telling it. Saved per bank, on this device.';
-nameBtn.addEventListener('click', ()=>{ naming = !naming; press(nameBtn, naming); nameBtn.textContent = naming ? 'Done' : 'Name pads'; $('padGrid').classList.toggle('pads-naming', naming); });
+const nameBtn = btn('fb','Label pads');
+nameBtn.title = 'Give pads a name and an icon. The SP can’t tell the app what’s loaded, so this is you telling it. Saved per bank, on this device.';
+nameBtn.addEventListener('click', ()=> setLabelling(true));
 
 /* ---------- external input ----------
    Latch (default): press opens it and it stays open until pressed again.
@@ -1849,14 +2031,14 @@ function keyboard(mount, els, lo, hi, ch, vel, label, home){
       pressable(b, ()=>ch, n, vel.get); (els[n] = els[n] || []).push(b); return b; };
     WHITES.forEach(s=> w.appendChild(key(root+s)));
     o.appendChild(w);
-    BLACKS.forEach(([s,pos])=>{ const b = key(root+s,'b'); b.style.left = (pos*12.5-4.5)+'%'; o.appendChild(b); });
+    BLACKS.forEach(([s,pos])=>{ const b = key(root+s,'b'); b.style.setProperty('--pos', pos); o.appendChild(b); });
     mount.appendChild(o);
   }
 }
 const chromaEls = {}, chromaVel = velocity();
 keyboard($('chromaPads'), chromaEls, CHROMA_LO, CHROMA_HI, CHROMA_CH, chromaVel,
   n=>{ const s = n-CHROMA_ROOT; return s > 0 ? '+'+s : s < 0 ? '−'+(-s) : '0'; }, CHROMA_ROOT);
-$('chromaFoot').appendChild(chromaVel.el);
+$('chromaTop').appendChild(chromaVel.el);
 
 /* ---------- voice ----------
    Unlike chromatic, this one the app CAN enable: Vocoder is an INPUT effect,
@@ -1868,7 +2050,7 @@ keyboard($('vocKbd'), vocEls, VOC_LO, VOC_HI, VOC_CH, vocVel, n=> n%12 === 0 ? n
 const vocBend = makeBar({ label:'Bend', min:-8192, max:8191, value:0, def:0, springBack:true,
   format:v=>{ const p = Math.round(v/(v < 0 ? 8192 : 8191)*100); return (p > 0 ? '+' : '')+p+'%'; },
   title:'Springs back when you let go. How far full bend goes is set on the SP.', onChange:v=> sendBend(VOC_CH, v) });
-$('vocFoot').append(vocVel.el, vocBend.el);
+$('vocTop').append(vocVel.el, vocBend.el);
 function paintVocSteps(){
   const box = $('vocSteps'), bus = busByCh[INPUT_BUS_CH]; box.innerHTML = '';
   if(VOC_FX_CODE && bus.code === VOC_FX_CODE[0] && bus.efx){ box.textContent = 'Vocoder is on Input. Sing into it and play.'; return; }
@@ -1894,7 +2076,7 @@ function setRec(on){ recOn = !!on; press($('recBtn'), recOn); $('recBtn').queryS
   const start = loopMsg(/start sampling/i), stop = loopMsg(/stop sampling/i);
   $('recBtn').title = start ? start.fn+' (CC'+start.cc+' on ch'+LOOP.channel+')' : '';
   $('recBtn').addEventListener('click', ()=>{ const m = recOn ? stop : start; if(m) sendCC(LOOP.channel, m.cc, m.val); setRec(!recOn); });
-  [['Overdub',/overdub/i],['Stop playing',/stop all/i],['Undo',/undo/i],['Redo',/redo/i],['Reset tempo',/reset tempo/i],['Delete loop',/delete/i]].forEach(([t,re])=>{
+  [['Overdub',/overdub/i],['Stop',/stop all/i],['Undo',/undo/i],['Redo',/redo/i],['Reset tempo',/reset tempo/i],['Delete',/delete/i]].forEach(([t,re])=>{
     const m = loopMsg(re); if(!m) return;
     const b = btn('tile',t); b.title = m.fn+' (CC'+m.cc+' = '+m.val+' on ch'+LOOP.channel+')';
     b.addEventListener('click', ()=>{ sendCC(LOOP.channel, m.cc, m.val); if(m.cc === STOP_ALL.cc || /delete/i.test(t)) setRec(false); });
@@ -1906,6 +2088,11 @@ function setRec(on){ recOn = !!on; press($('recBtn'), recOn); $('recBtn').queryS
     $('loopFoot').appendChild(loopTempo.el);
   }
 }
+
+let looperOpen = true;
+function setLooper(on){ looperOpen = !!on; $('looper').classList.toggle('shut', !looperOpen); $('loopToggle').setAttribute('aria-expanded', String(looperOpen)); saveUI(); }
+$('loopToggle').title = LOOP.description;
+$('loopToggle').addEventListener('click', ()=> setLooper(!looperOpen));
 
 /* ---------- DJ ----------
    There is NO MIDI control for the unit's output volume. The implementation
@@ -1944,12 +2131,13 @@ $('sceneAdd').addEventListener('click', ()=> openSheet('scenes', $('snapName')))
 $('linkBtn').addEventListener('click', ()=> toggleSheet('link'));
 document.addEventListener('keydown', e=>{
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-  if(e.key === 'Escape'){ if(sheet) toggleSheet(sheet); else if(editing) closeMove(); }
+  if(e.key === 'Escape'){ if(sheet) toggleSheet(sheet); else if(naming) setLabelling(false); else if(editing) closeMove(); }
   else if(e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); openSheet('find', $('scSearch')); }
 });
 
 /* ---------- find ---------- */
-const goTo = s => ()=>{ openSheet(null); showSurface(s); setPage('play'); };
+const goTo = s => ()=>{ openSheet(null); setPage('play');
+  if(s === 'looper') setLooper(true); else if(s === 'label') setLabelling(true); else if(s !== 'pads') toggleWin(s, true); };
 const ACTIONS = [
   ['Record a loop','Starts and stops sampling in Looper mode','Open',goTo('looper')],
   ['Overdub the loop','Layers onto what is already looping','Open',goTo('looper')],
@@ -1961,6 +2149,7 @@ const ACTIONS = [
   ['Launch a pattern','160 patterns across ten banks','Open',goTo('patterns')],
   ['Mute or open the external input','Flips EXT SOURCE','Open',goTo('pads')],
   ['Crossfade two decks','Deck volumes and crossfade in DJ mode','Open',goTo('dj')],
+  ['Label pads with names and icons','Kick, snare, bass, vocal: see what is where','Open',goTo('label')],
   ['Save this setup as a scene','Every effect, fader and movement in one click','Open',()=> openSheet('scenes', $('snapName'))],
   ['Share or export a setup','A link or a file','Open',()=> openSheet('scenes')],
   ['MIDI monitor and ports','See every message in and out','Open',()=> openSheet('link')],
@@ -2093,7 +2282,7 @@ $('snapLink').addEventListener('click', async ()=>{
   catch(e){ out.focus(); out.select(); toast('The browser blocked copying. The link is selected, copy it by hand.'); }
 });
 $('snapExport').addEventListener('click', ()=>{
-  const payload = { app:'roland-sp404mkii-controller', v:STATE_V, at:new Date().toISOString(), state:collectState(), padNames, snapshots:snaps };
+  const payload = { app:'roland-sp404mkii-controller', v:STATE_V, at:new Date().toISOString(), state:collectState(), padNames, padIcons, snapshots:snaps };
   const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'}));
   const a = el('a'); a.href = url; a.download = 'sp404mk2-setup.json';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=> URL.revokeObjectURL(url), 2000);
@@ -2105,7 +2294,9 @@ $('snapFile').addEventListener('change', async e=>{
   try{
     const data = JSON.parse(await file.text()), did = [];
     if(data.state && applyState(data.state, false)) did.push('the setup');
-    if(data.padNames && typeof data.padNames === 'object'){ padNames = data.padNames; lsSet(PADNAMES_KEY, JSON.stringify(padNames)); renderPadNames(); did.push('pad names'); }
+    if(data.padNames && typeof data.padNames === 'object'){ padNames = data.padNames; lsSet(PADNAMES_KEY, JSON.stringify(padNames)); did.push('pad names'); }
+    if(data.padIcons && typeof data.padIcons === 'object'){ padIcons = data.padIcons; lsSet(PADICONS_KEY, JSON.stringify(padIcons)); did.push('pad icons'); }
+    renderPadNames();
     if(Array.isArray(data.snapshots)){
       /* merge rather than replace — an import should not silently bin scenes
          you already had on this machine */
@@ -2232,11 +2423,12 @@ function persistState(){
   }catch(e){}
 }
 
-/* ---------- which bus, which surface, which light ---------- */
+/* ---------- what is open, and which light ---------- */
+function refit(){ fitName(busByCh[openCh]); }
 const UI_KEY = 'sp404_ui';
 let booted = false;
-function saveUI(){ if(booted) lsSet(UI_KEY, JSON.stringify({ open:openCh, surface, page:$('app').dataset.page })); }
-function setPage(p){ $('app').dataset.page = p; document.querySelectorAll('#pages button').forEach(b=> press(b, b.dataset.p === p)); $('stage').scrollTop = 0; saveUI(); }
+function saveUI(){ if(booted) lsSet(UI_KEY, JSON.stringify({ open:openCh, wins, looper:looperOpen, page:$('app').dataset.page })); }
+function setPage(p){ $('app').dataset.page = p; document.querySelectorAll('#pages button').forEach(b=> press(b, b.dataset.p === p)); $('stage').scrollTop = 0; layoutWins(); refit(); saveUI(); }
 document.querySelectorAll('#pages button').forEach(b=> b.addEventListener('click', ()=>{ if(sheet) openSheet(null); setPage(b.dataset.p); }));
 const isDim = ()=> document.documentElement.hasAttribute('data-dim');
 function paintThemeColor(){
@@ -2252,9 +2444,9 @@ function setDim(on){
 }
 $('dimBtn').addEventListener('click', ()=> setDim(!isDim()));
 
-const refit = ()=>{ fitName(busByCh[openCh]); };
 new ResizeObserver(refit).observe(busesEl);
-addEventListener('resize', refit);
+new ResizeObserver(layoutWins).observe($('stage'));
+addEventListener('resize', ()=>{ layoutWins(); refit(); });
 /* names are measured, so measure again once the real face has arrived */
 if(document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 100px Anybody'), document.fonts.ready]).then(()=>{ for(const k in emCache) delete emCache[k]; refit(); }).catch(()=>{});
 
@@ -2264,7 +2456,9 @@ if(document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 
   if(routeApi) routeApi.apply();
   setPadBank(1); setPatBank(1);
   const ui = lsJSON(UI_KEY) || {};
-  showSurface(ui.surface || 'pads'); openBus(busByCh[ui.open] ? ui.open : 1); setPage(ui.page === 'play' ? 'play' : 'fx');
+  if(Array.isArray(ui.wins)) wins = ui.wins.filter(w=> winById[w]);
+  if(!wins.length) wins = ['fx'];
+  setLooper(ui.looper !== false); openBus(busByCh[ui.open] ? ui.open : 1); setPage(ui.page === 'play' ? 'play' : 'fx');
   setDim(isDim());
   const shared = readShareParam(), saved = lsJSON(STATE_KEY);
   if(shared){
