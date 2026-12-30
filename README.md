@@ -29,7 +29,7 @@ One screen. The left side is the sound, the right side is the pads. The pads nev
 
 **Windows** open under the bands: Effects, Keys (chromatic, CH16), Voice (vocoder keys and pitch bend, CH11), Patterns and DJ. Click several and they tile side by side, as many as fit at a playable width; closing one brings back whatever it pushed out. On screens too narrow for both sides, Effects and Play become two pages.
 
-**Along the top:** connection (ports, follow the SP, tempo, MIDI monitor), tempo (tap it, or let the SP's clock set it), scenes (save, load, share link, export, import), **Donate**, **Find** (press `/`; searches effects, actions and all 70 hardware button combos), **Dim** for dark rooms, and **Stop all**.
+**Along the top:** connection (ports, follow the SP, tempo, MIDI monitor), tempo (tap it, or let the SP's clock set it), scenes (save, load, share link, export, import), **Donate**, **Find** (press `/`; searches effects, actions and all 70 hardware button combos), **Light / Dark** (dark is the default), and **Stop all**.
 
 Slider gestures: drag, Shift for fine, wheel to nudge, arrow keys when focused, double-click for the default.
 

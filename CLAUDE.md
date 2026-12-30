@@ -21,7 +21,7 @@ Open http://localhost:8404/ in Chrome or Edge (Web MIDI needs a Chromium browser
 - The map and shortcuts JSONs were verified line-by-line against the official v5.50 manual — see `plans/MIDI-VERIFICATION.md`.
 
 ## Design rules ("Horizon")
-There is one look, plus Dim (`data-dim` on `<html>`, key `sp404_dim`). Keep these or it stops being one design:
+There is one look in two lights. **Dark is the default** (`data-dark` on `<html>`, set in the markup); light is opt-in and stored as `sp404_look` only when someone presses the button. Never write the default to storage. Keep these or it stops being one design:
 - **Colour is the bus.** `--c1`..`--c5` belong to the buses and the open one is lent to the page as `--c`. Do not colour anything else; Stop all is the only exception.
 - **Every effect is a silhouette** drawn by `horizon()`. The handle must sit ON the line and follow the pointer, so a new shape needs its inverse in the bus's `drag()` if it does not use the default mapping. All shapes share one point count so they can morph.
 - **Flat.** No gradients as decoration, bevels, shadows or rounded corners.

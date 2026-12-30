@@ -7,8 +7,8 @@
   "id": "/roland-sp404mkii-controller/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#FFFFFF",
-  "theme_color": "#FF5F3B",
+  "background_color": "#131211",
+  "theme_color": "#131211",
   "categories": [
     "music",
     "utilities"
