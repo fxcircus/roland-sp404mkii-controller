@@ -16,7 +16,7 @@ Open http://localhost:8404/ in Chrome or Edge (Web MIDI needs a Chromium browser
 - `index.html` — the entire app. `#stage` is a grid of three areas: `#buses` (the five bands), `#dock` (windows that tile: Effects, Keys, Voice, Patterns, DJ) and `#padsPage` (pads + looper), plus three sheets (find, scenes, connection). Below 1280px it splits into two pages, `data-page="fx"` and `"play"`.
 - `sp404mk2-midi-map.json` — **single source of truth** for the MIDI panels. Every effect name, CC number, parameter, and note range is loaded from here at runtime. Do NOT hardcode effect names or CC values in the UI code — render from the JSON.
 - `sp404mk2-shortcuts.json` — the hardware button combos in Find anything, same runtime-render pattern.
-- `sp404mk2-modulation.json` — suggested movements per effect. Opinions, not MIDI facts.
+- `sp404mk2-modulation.json` — suggested mods per effect. Opinions, not MIDI facts. The UI calls them **Mod**; `move`/`mv` in the code is the same thing.
 - `sp404mk2-horizon.json` — how the UI groups, draws and labels effects, plus the starter scenes. Also opinions: every effect and parameter name in it must exist in the MIDI map, and an effect missing from it still works (group "Other", generic shape).
 - The map and shortcuts JSONs were verified line-by-line against the official v5.50 manual — see `plans/MIDI-VERIFICATION.md`.
 

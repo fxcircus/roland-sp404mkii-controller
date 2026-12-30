@@ -87,11 +87,14 @@ html[data-dark] .i-moon,html:not([data-dark]) .i-sun{display:none}
 #bpmBig{font:800 28px/1 var(--display);font-variant-numeric:tabular-nums}
 #bpmSub{font-size:13px;line-height:1.15;font-weight:400}
 #scenes{display:flex;align-items:center;flex:1 1 0;min-width:0;height:64px}
-#scenesBtn{height:44px;padding:0 10px;color:var(--soft);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#scenesBtn{flex:none;display:flex;align-items:center;gap:9px;height:44px;padding:0 10px;font-weight:600;white-space:nowrap}
+#scenesBtn svg{transition:transform .2s}
+#scenes.open #scenesBtn svg{transform:rotate(180deg)}
+#scenes:not(.open) #sceneChips,#scenes:not(.open) #sceneAdd,#scenes:not(.open) #sceneMore{display:none}
 #sceneChips{display:flex;gap:2px;min-width:0;overflow-x:auto}
 #sceneChips button{flex:none;height:44px;padding:0 14px;font-weight:600;white-space:nowrap}
 #sceneChips button[aria-pressed=true]{background:var(--text);color:var(--paper)}
-#sceneAdd{flex:none;width:44px;height:44px;display:grid;place-items:center}
+#sceneAdd,#sceneMore{flex:none;width:44px;height:44px;display:grid;place-items:center}
 #panicBtn{flex:0 0 168px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--stop);color:#fff;font:800 18px/1 var(--display);white-space:nowrap}
 #panicBtn i{width:18px;height:18px;background:#fff;flex:none}
 #panicBtn:active{background:#fff;color:var(--stop)} #panicBtn:active i{background:var(--stop)}
@@ -325,15 +328,20 @@ html[data-dark] .pads-label .pad:not(.sel){opacity:.7}
 #recBtn[aria-pressed=true]{background:var(--stop);color:#fff}
 #recBtn[aria-pressed=true] i{background:#fff;border-radius:0}
 
-#djBody{flex:1 1 0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
-@container (min-aspect-ratio:2.2/1){ #djBody{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:14px} .xf{display:flex;flex-direction:column} #xfade{flex:1 1 0;height:auto} }
-#djDecks{min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#djDecks .bar{--barfill:var(--c);--barfilltx:var(--ink)}
-#djDecks .bar:last-child{--barfill:#fff}
-.xf-l{display:flex;justify-content:space-between;padding-bottom:6px;font-weight:600}
-#xfade{position:relative;height:56px;background:var(--well);cursor:ew-resize;touch-action:none}
+/* laid out like the mixer it stands for: the crossfader sits between the two
+   channels it fades, and the pattern volume stands apart */
+#djBody{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1fr) minmax(0,1fr);gap:8px;--cap:64px}
+#djBody .bar{--barfill:var(--c);--barfilltx:var(--ink)}
+#djBody .bar:last-child{--barfill:#fff;margin-left:14px}
+.xf{align-self:center;min-width:0}
+.xf-l{text-align:center;padding-bottom:7px;font-weight:600}
+@container (max-width:420px){
+  #djBody{grid-template-columns:56px minmax(0,1fr) 56px 76px;gap:6px;--cap:44px} #djBody .bar:last-child{margin-left:6px}
+  #djBody .bar.y span{padding:8px 6px;font-size:13px} #djBody .bar.y u{font-size:21px}
+}
+#xfade{position:relative;height:104px;background:var(--well);cursor:ew-resize;touch-action:none}
 #xfade::before{content:'';position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;background:#6B655E}
-#xfade i{position:absolute;top:0;bottom:0;width:72px;background:#fff}
+#xfade i{position:absolute;top:0;bottom:0;width:var(--cap);background:#fff}
 
 /* ---------- sheets: find, scenes, connection ---------- */
 .sheet{--sbg:var(--c);--stx:var(--ink);--rbg:var(--ink);--rtx:#fff;--rsoft:#CFCBC4;--rac:var(--c);
@@ -434,6 +442,8 @@ html[data-dark] .sheet{--sbg:#1E1B19;--stx:var(--c);--rbg:#2E2A27;--rtx:#F1EFEB;
   #top h1{padding:0 12px 0 16px} #top h1 span,#top .lbl{display:none!important}
   .tb{padding:0 11px} #linkBtn{padding:0 10px 0 0} #tapBtn{padding:0 4px}
   #stopMotion{display:none} #scenes{order:9;flex:1 1 0;min-width:calc(100% - 136px);height:52px;padding:0 4px} #coffeeBtn{order:10;flex:none;padding:0 12px;margin:0 16px 0 4px} #coffeeBtn .lbl{display:block!important}
+  /* the open strip needs the room more than the word does */
+  .scenes-open #coffeeBtn .lbl{display:none!important} .scenes-open #scenes{min-width:calc(100% - 70px)}
   #panicBtn{flex:0 0 64px;margin-left:auto}
   @media(max-width:380px){ #bpmBig{font-size:22px} .tb{padding:0 8px} #top h1{padding-right:8px;font-size:18px} }
   #stage{overflow-y:auto}
@@ -482,9 +492,10 @@ html[data-dark] .sheet{--sbg:#1E1B19;--stx:var(--c);--rbg:#2E2A27;--rtx:#F1EFEB;
   <button id="linkBtn" class="tb" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="lamp" id="lamp"></span><span class="lbl" id="linkTxt">Not connected</span></button>
   <button id="tapBtn" class="tb" type="button"><span id="bpmBig">120.0</span><span class="lbl" id="bpmSub"></span></button>
   <div id="scenes">
-    <button id="scenesBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="Save, load, share and export">Scenes</button>
+    <button id="scenesBtn" type="button" aria-expanded="false" aria-controls="sceneChips">Scenes<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.500 1l5 5-5 5" stroke="currentColor" stroke-width="2.600" fill="none"/></svg></button>
     <div id="sceneChips" class="quiet"></div>
     <button id="sceneAdd" type="button" aria-label="Save this setup as a scene" title="Save this setup as a scene"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14" stroke="currentColor" stroke-width="2.5"/></svg></button>
+    <button id="sceneMore" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Name, delete, share and export scenes" title="Name, delete, share and export scenes"><svg width="20" height="6" viewBox="0 0 20 6" aria-hidden="true"><path d="M0 1h4v4H0zM8 1h4v4H8zM16 1h4v4h-4z" fill="currentColor"/></svg></button>
   </div>
   <a id="coffeeBtn" class="tb" href="https://buymeacoffee.com/fxcircus" target="_blank" rel="noopener noreferrer" title="Buy me a coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M17 8h1a3 3 0 0 1 0 6h-1M4 8h13v11H4zM7 2v3M11 2v3M15 2v3"/></svg><span class="lbl">Donate</span></a>
   <button id="findBtn" class="tb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Find anything" title="Find anything (press /)"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M11.5 11.5L16 16" stroke="currentColor" stroke-width="2.5"/></svg><span class="lbl opt">Find</span></button>
@@ -522,7 +533,7 @@ html[data-dark] .sheet{--sbg:#1E1B19;--stx:var(--c);--rbg:#2E2A27;--rtx:#F1EFEB;
 
       <section class="win" id="w-dj" aria-label="DJ" hidden><div class="win-in">
         <div class="wt"><div class="steps">On the SP: press <span class="kc">BANK D/I</span> <span class="kc">BANK E/J</span> together</div></div>
-        <div id="djBody"><div id="djDecks"></div><div class="xf"><div class="xf-l" aria-hidden="true"><span>Deck 1</span><span>Crossfade</span><span>Deck 2</span></div><div id="xfade"><i></i></div></div></div>
+        <div id="djBody"><div class="xf"><div class="xf-l" aria-hidden="true">Crossfade</div><div id="xfade"><i></i></div></div></div>
       </div></section>
     </div>
   </div>
@@ -807,7 +818,7 @@ function panicAll(){
   clearAllMotion(true);
 }
 $('panicBtn').addEventListener('click', panicAll);
-$('panicBtn').title = 'Stops every sample, note and moving fader. Sends the looper [EXIT] stop-all (CC'+STOP_ALL.cc+') twice, plus All Sound Off, All Notes Off, Reset Controllers and pitch centre on all 16 channels.';
+$('panicBtn').title = 'Stops every sample, note and mod. Sends the looper [EXIT] stop-all (CC'+STOP_ALL.cc+') twice, plus All Sound Off, All Notes Off, Reset Controllers and pitch centre on all 16 channels.';
 
 /* ---------- MIDI MONITOR ----------
    Off by default, and when it is off logMidi() returns on its first line — so
@@ -994,9 +1005,10 @@ function slider(node, o){
   node.setAttribute('aria-orientation', vertical ? 'vertical' : 'horizontal');
   node.setAttribute('aria-valuemin', o.min); node.setAttribute('aria-valuemax', o.max);
   let on = false, acc = 0, last = 0;
-  const at = e=>{ const r = node.getBoundingClientRect(), pad = o.inset || 0;
+  const inset = ()=> o.inset ? o.inset() : 0;
+  const at = e=>{ const r = node.getBoundingClientRect(), pad = inset();
     return vertical ? 1 - (e.clientY - r.top)/r.height : (e.clientX - r.left - pad)/(r.width - pad*2); };
-  const size = ()=>{ const r = node.getBoundingClientRect(); return vertical ? r.height : r.width - (o.inset||0)*2; };
+  const size = ()=>{ const r = node.getBoundingClientRect(); return vertical ? r.height : r.width - inset()*2; };
   node.addEventListener('pointerdown', e=>{
     if(e.button) return;
     e.preventDefault(); node.focus({preventScroll:true});
@@ -1366,7 +1378,7 @@ function buildBus(bus){
         slider(u.fad, { axis:'y', min:0, max:127, get:k.get, set:v=>k.set(v) });
         box.append(u.val, u.fad);
       }
-      u.mv = btn('mvb'); u.mv.innerHTML = WAVE_ICON; u.mvT = span(null,'Move'); u.mv.appendChild(u.mvT);
+      u.mv = btn('mvb'); u.mv.innerHTML = WAVE_ICON; u.mvT = span(null,'Mod'); u.mv.appendChild(u.mvT); u.mv.title = 'Modulate: an LFO rides this fader for you';
       u.mv.addEventListener('click', ()=> openMove(bus, i));
       box.appendChild(u.mv);
       bus.ui.knobs[i] = u; ctl.appendChild(box); bus.paintKnob(i);
@@ -1526,7 +1538,7 @@ function updateClockUI(){
   if(live !== clkWasLive){
     clkWasLive = live; inp.disabled = live;
     $('bpmSub').innerHTML = live ? 'bpm<br>from the SP' : 'bpm<br>tap to set';
-    $('tapBtn').title = live ? 'Following the SP’s clock' : 'Tap in time to set the tempo that moving faders follow. Turn MIDI Sync Out ON on the SP and it comes from the unit instead.';
+    $('tapBtn').title = live ? 'Following the SP’s clock' : 'Tap in time to set the tempo that mods follow. Turn MIDI Sync Out ON on the SP and it comes from the unit instead.';
     $('clockState').textContent = live ? 'Following the SP’s clock.' : 'No clock from the SP. Turn MIDI Sync Out ON there to follow it.';
     if(moveUI) moveUI.paint();
   }
@@ -1544,7 +1556,7 @@ $('tapBtn').addEventListener('pointerdown', ()=>{
 });
 
 /* ==========================================================================
-   MOVES — an LFO per CTRL parameter, sending real CC
+   MODS — an LFO per CTRL parameter, sending real CC
 
    setInterval is the right tool here even though it is the wrong tool for a
    sequencer. A note arriving 30ms late is a flam you hear immediately; a filter
@@ -1662,19 +1674,19 @@ function paintMoveButtons(bus){
     if(!u) return;
     const L = modLanes[modKey(bus.ch, CTRL_CCS[i])];
     u.root.classList.toggle('moving', !!L);
-    u.mvT.textContent = !L ? 'Move' : L.running ? 'Moving' : 'Paused';
-    u.mv.setAttribute('aria-label', (L ? 'Change how it moves: ' : 'Make it move by itself: ') + bus.nameOf(i));
+    u.mvT.textContent = !L ? 'Mod' : L.running ? 'Mod on' : 'Paused';
+    u.mv.setAttribute('aria-label', (L ? 'Edit the mod on ' : 'Modulate ') + bus.nameOf(i));
   });
 }
 function paintMoves(){
   BUSES.forEach(b=>{ if(b.root){ paintMoveButtons(b); b.paintLive(); } });
   const n = Object.keys(modLanes).length, s = $('stopMotion');
-  s.hidden = !n; s.textContent = 'Stop ' + (n === 1 ? '1 move' : n+' moves');
+  s.hidden = !n; s.textContent = 'Stop ' + (n === 1 ? '1 mod' : n+' mods');
   s.title = Object.values(modLanes).map(L=> busByCh[L.ch].label+' '+busByCh[L.ch].nameOf(L.i)).join(', ')+'. Puts every fader back where you set it.';
 }
 $('stopMotion').addEventListener('click', ()=> clearAllMotion());
 
-/* ---------- the movement editor ---------- */
+/* ---------- the mod editor ---------- */
 function closeMove(){
   if(!editing) return;
   const bus = busByCh[editing.ch];
@@ -1741,11 +1753,11 @@ function openMove(bus, i){
 
   function paint(){
     const L = lane(); if(!L) return;
-    title.textContent = bus.nameOf(i) + (L.running ? ' moves by itself' : ' is paused');
+    title.textContent = bus.nameOf(i) + (L.running ? ' mod' : ' mod, paused');
     pause.textContent = L.running ? 'Pause' : 'Go';
     sb.forEach((b,j)=> press(b, MOD_SHAPES[j].id === L.shape));
     ob.forEach(([b,test])=> press(b, test(L)));
-    why.textContent = sg ? sg.why : L.mode === 'sync' && !clockLive() ? 'In time with the tempo above. Turn MIDI Sync Out ON on the SP to lock to it.' : 'The fader still sets the middle. The movement rides on top of it.';
+    why.textContent = sg ? sg.why : L.mode === 'sync' && !clockLive() ? 'In time with the tempo above. Turn MIDI Sync Out ON on the SP to lock to it.' : 'The fader still sets the middle. The mod rides on top of it.';
     why.title = why.textContent;
   }
   moveUI = { paint, centre };
@@ -1836,7 +1848,7 @@ const WINS = [
   ['keys','Keys', 'Plays the last pad you hit as notes. '+PADS.chromatic.notes, 400, 5],
   ['voice','Voice', 'Plays the vocoder on ch'+VOC_CH+'.', 430, 6],
   ['patterns','Patterns', PADS.pattern_launch.message+'. '+PADS.pattern_launch.mapping, 380, 5],
-  ['dj','DJ', MAP.dj_mode.warning, 340, 4],
+  ['dj','DJ', MAP.dj_mode.warning, 440, 5],
 ];                                        // id, label, tooltip, least useful width, share of the space
 const winById = {}; WINS.forEach(w=> winById[w[0]] = w);
 const pagedMQ = matchMedia('(max-width:1279px)');
@@ -2105,14 +2117,14 @@ $('loopToggle').addEventListener('click', ()=> setLooper(!looperOpen));
 const djVol = {};
 [[1,'Deck 1'],[2,'Deck 2'],[3,'Patterns']].forEach(([ch,label])=>{
   djVol[ch] = makeBar({ label, aria:label+' volume', axis:'y', min:0, max:127, value:100, def:100, title:DJ_REC['7']+' (CC7 on ch'+ch+')', onChange:v=> sendCC(ch, 7, v) });
-  $('djDecks').appendChild(djVol[ch].el);
+  $('djBody').insertBefore(djVol[ch].el, ch === 1 ? $('djBody').firstChild : null);
 });
 const djXfade = (function(){
   const root = $('xfade'), cap = root.firstElementChild; let v = 64;
   root.setAttribute('aria-label','Crossfade'); root.title = DJ_REC['8']+' (CC8). Double-click for the middle.';
-  const paint = ()=>{ cap.style.left = 'calc((100% - 72px) * '+(v/127)+')'; root.setAttribute('aria-valuenow', v); };
+  const paint = ()=>{ cap.style.left = 'calc((100% - var(--cap)) * '+(v/127)+')'; root.setAttribute('aria-valuenow', v); };
   const set = (n, silent)=>{ n = clamp(Math.round(n),0,127); if(n === v){ paint(); return; } v = n; paint(); if(!silent) sendCC(1, 8, v); };
-  slider(root, { axis:'x', min:0, max:127, get:()=>v, set, def:64, inset:36 }); paint();
+  slider(root, { axis:'x', min:0, max:127, get:()=>v, set, def:64, inset:()=> cap.offsetWidth/2 }); paint();
   return { get:()=>v, set };
 })();
 
@@ -2120,7 +2132,7 @@ const djXfade = (function(){
    SHEETS — find, scenes, connection
    They cover the effects side only, so the pads stay playable underneath.
    ========================================================================== */
-const SHEETS = { find:['findSheet','findBtn'], scenes:['sceneSheet','scenesBtn'], link:['linkSheet','linkBtn'] };
+const SHEETS = { find:['findSheet','findBtn'], scenes:['sceneSheet','sceneMore'], link:['linkSheet','linkBtn'] };
 let sheet = null;
 function openSheet(name, focus){
   sheet = name || null;
@@ -2130,8 +2142,13 @@ function openSheet(name, focus){
 function toggleSheet(name, focus){ if(sheet === name){ openSheet(null); $(SHEETS[name][1]).focus(); } else openSheet(name, focus); }
 document.querySelectorAll('.s-x').forEach(b=>{ b.innerHTML = X_ICON; b.addEventListener('click', ()=> toggleSheet(sheet)); });
 $('findBtn').addEventListener('click', ()=> toggleSheet('find', $('scSearch')));
-$('scenesBtn').addEventListener('click', ()=> toggleSheet('scenes'));
-$('sceneAdd').addEventListener('click', ()=> openSheet('scenes', $('snapName')));
+$('sceneMore').addEventListener('click', ()=> toggleSheet('scenes'));
+/* Folded away until asked for. The strip is for recalling; naming, deleting,
+   sharing and export live behind its last button. */
+let scenesOpen = false;
+function setScenes(on){ scenesOpen = !!on; $('scenes').classList.toggle('open', scenesOpen); $('app').classList.toggle('scenes-open', scenesOpen); $('scenesBtn').setAttribute('aria-expanded', String(scenesOpen)); saveUI(); }
+$('scenesBtn').addEventListener('click', ()=>{ if(scenesOpen && sheet === 'scenes') openSheet(null); setScenes(!scenesOpen); });
+$('sceneAdd').addEventListener('click', ()=> saveScene());
 $('linkBtn').addEventListener('click', ()=> toggleSheet('link'));
 document.addEventListener('keydown', e=>{
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
@@ -2154,10 +2171,11 @@ const ACTIONS = [
   ['Mute or open the external input','Flips EXT SOURCE','Open',goTo('pads')],
   ['Crossfade two decks','Deck volumes and crossfade in DJ mode','Open',goTo('dj')],
   ['Label pads with names and icons','Kick, snare, bass, vocal: see what is where','Open',goTo('label')],
-  ['Save this setup as a scene','Every effect, fader and movement in one click','Open',()=> openSheet('scenes', $('snapName'))],
+  ['Save this setup as a scene','Every effect, fader and mod in one click','Open',()=> openSheet('scenes', $('snapName'))],
+  ['Send this setup to the SP','Every effect, fader and switch on the page','Send',()=>{ $('snapSend').click(); openSheet(null); }],
   ['Share or export a setup','A link or a file','Open',()=> openSheet('scenes')],
   ['MIDI monitor and ports','See every message in and out','Open',()=> openSheet('link')],
-  ['Stop all samples','Everything goes quiet, moving faders too','Stop',()=>{ panicAll(); openSheet(null); }],
+  ['Stop all samples','Everything goes quiet, mods too','Stop',()=>{ panicAll(); openSheet(null); }],
 ];
 let SC = null, scCat = '';
 const words = s => s.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -2242,6 +2260,14 @@ function starterState(s){
     return p ? Object.assign({}, MOD_DEFAULT, { ch:m.bus, i:CTRL_CCS.indexOf(p.cc), shape:m.shape, mode:m.mode, div:m.div, depth:m.depth }) : null; }).filter(Boolean);
   return { v:1, fx, mod };
 }
+/* The three starters used to have names. Copies of them were saved on every
+   machine that opened the page, so those are renamed too, unless someone
+   already changed them. */
+{
+  const was = ['Dusty intro','Drop','Tape outro']; let n = 0;
+  snaps.forEach(s=>{ const m = /^starter-(\d)$/.exec(s && s.id); if(m && s.name === was[m[1]]){ s.name = 'Scene '+(+m[1]+1); n++; } });
+  if(n) saveSnaps();
+}
 if(firstRun){
   snaps = HZ.starters.map((s,i)=>({ id:'starter-'+i, name:s.name, at:0, state:starterState(s) })).filter(s=>s.state);
   if(snaps.length) saveSnaps();
@@ -2270,13 +2296,18 @@ function renderSnaps(){
     row.append(b, del); list.appendChild(row);
   });
 }
-$('snapSave').addEventListener('click', ()=>{
-  const field = $('snapName'), name = (field.value || '').trim() || ('Scene '+(snaps.length+1));
+/* one past the highest number in use, so a deleted Scene 2 is never reissued
+   while Scene 3 is still there */
+const nextScene = ()=> 'Scene '+(snaps.reduce((n,s)=>{ const m = /^Scene (\d+)$/.exec(s.name); return m ? Math.max(n, +m[1]) : n; }, 0)+1);
+function saveScene(){
+  const field = $('snapName'), name = (field.value || '').trim() || nextScene();
   const sn = { id:'sn'+Date.now()+Math.floor(Math.random()*1000), name, at:Date.now(), state:collectState() };
-  snaps.unshift(sn); snaps = snaps.slice(0, SNAP_MAX);
+  snaps.push(sn); snaps = snaps.slice(-SNAP_MAX);        // in order, so the numbers count up
   loadedId = sn.id; loadedSig = fxSig();
-  saveSnaps(); renderSnaps(); field.value = ''; toast('Saved “'+name+'”.');
-});
+  saveSnaps(); renderSnaps(); field.value = ''; toast('Saved as “'+name+'”.');
+  $('sceneChips').scrollLeft = 1e5;
+}
+$('snapSave').addEventListener('click', saveScene);
 $('snapName').addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); $('snapSave').click(); } });
 $('snapSend').addEventListener('click', ()=>{ applyState(collectState(), true); toast(midiOut ? 'Sent everything to the SP.' : 'Nothing is connected, so nothing was sent.'); });
 $('snapLink').addEventListener('click', async ()=>{
@@ -2431,7 +2462,7 @@ function persistState(){
 function refit(){ fitName(busByCh[openCh]); }
 const UI_KEY = 'sp404_ui';
 let booted = false;
-function saveUI(){ if(booted) lsSet(UI_KEY, JSON.stringify({ open:openCh, wins, looper:looperOpen, page:$('app').dataset.page })); }
+function saveUI(){ if(booted) lsSet(UI_KEY, JSON.stringify({ open:openCh, wins, looper:looperOpen, scenes:scenesOpen, page:$('app').dataset.page })); }
 function setPage(p){ $('app').dataset.page = p; document.querySelectorAll('#pages button').forEach(b=> press(b, b.dataset.p === p)); $('stage').scrollTop = 0; layoutWins(); refit(); saveUI(); }
 document.querySelectorAll('#pages button').forEach(b=> b.addEventListener('click', ()=>{ if(sheet) openSheet(null); setPage(b.dataset.p); }));
 const isDark = ()=> document.documentElement.hasAttribute('data-dark');
@@ -2469,12 +2500,12 @@ if(document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 
   const ui = lsJSON(UI_KEY) || {};
   if(Array.isArray(ui.wins)) wins = ui.wins.filter(w=> winById[w]);
   if(!wins.length) wins = ['fx'];
-  setLooper(ui.looper !== false); openBus(busByCh[ui.open] ? ui.open : 1); setPage(ui.page === 'play' ? 'play' : 'fx');
+  setLooper(ui.looper !== false); setScenes(ui.scenes === true); openBus(busByCh[ui.open] ? ui.open : 1); setPage(ui.page === 'play' ? 'play' : 'fx');
   paintLook();
   const shared = readShareParam(), saved = lsJSON(STATE_KEY);
   if(shared){
     applyState(shared, false);
-    toast('Opened a shared setup. Nothing was sent. When you’re ready: Scenes, then “Send this setup to the SP”.', true);
+    toast('Opened a shared setup. Nothing was sent. When you’re ready, press Find and choose “Send this setup to the SP”.', true);
   }else if(saved && saved.v === STATE_V) applyState(saved, false);
   lastSaved = JSON.stringify(collectState());
   renderSnaps(); paintMoves(); updateClockUI();

@@ -151,7 +151,7 @@
 },
 "starters": [
  {
-  "name": "Dusty intro",
+  "name": "Scene 1",
   "fx": [
    {
     "bus": 1,
@@ -207,7 +207,7 @@
   ]
  },
  {
-  "name": "Drop",
+  "name": "Scene 2",
   "fx": [
    {
     "bus": 1,
@@ -254,7 +254,7 @@
   "mod": []
  },
  {
-  "name": "Tape outro",
+  "name": "Scene 3",
   "fx": [
    {
     "bus": 1,

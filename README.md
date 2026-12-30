@@ -21,7 +21,7 @@ One screen. The left side is the sound, the right side is the pads. The pads nev
 - **The shape** is the effect: a slope for a filter, falling towers for an echo, a hillside for a reverb. Drag it to move its two main controls together. A bus that is off is flat.
 - **Faders** cover every CTRL parameter in real units where the manual pins the scale down. Short lists (LPF / BPF / HPF, OFF / ON) are switches. "SP's own" means the app has not set that control yet, so the unit is using its own value.
 - **Hold to punch in / Hold to cut** flips the effect only while held.
-- **Move** makes a fader move by itself, in time with the SP's clock or free, with a suggested movement for most parameters.
+- **Mod** puts an LFO on a fader, in time with the SP's clock or free, with a suggested setting for most parameters.
 - **The Effects window** lists every effect the open bus can hold, grouped by what it does. One click selects it and switches it on.
 - **The routing sentence** ("Input into Bus 1...") is where you tell the app how the unit is set up. Click the underlined words. It is never sent.
 
@@ -29,7 +29,7 @@ One screen. The left side is the sound, the right side is the pads. The pads nev
 
 **Windows** open under the bands: Effects, Keys (chromatic, CH16), Voice (vocoder keys and pitch bend, CH11), Patterns and DJ. Click several and they tile side by side, as many as fit at a playable width; closing one brings back whatever it pushed out. On screens too narrow for both sides, Effects and Play become two pages.
 
-**Along the top:** connection (ports, follow the SP, tempo, MIDI monitor), tempo (tap it, or let the SP's clock set it), scenes (save, load, share link, export, import), **Donate**, **Find** (press `/`; searches effects, actions and all 70 hardware button combos), **Light / Dark** (dark is the default), and **Stop all**.
+**Along the top:** connection (ports, follow the SP, tempo, MIDI monitor), tempo (tap it, or let the SP's clock set it), **Scenes** (folded away until clicked: recall one, `+` saves the current setup as the next number, `...` opens naming, sharing, export and import), **Donate**, **Find** (press `/`; searches effects, actions and all 70 hardware button combos), **Light / Dark** (dark is the default), and **Stop all**.
 
 Slider gestures: drag, Shift for fine, wheel to nudge, arrow keys when focused, double-click for the default.
 
